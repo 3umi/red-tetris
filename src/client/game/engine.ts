@@ -1,4 +1,4 @@
-import { createBoard, isValid, lockPiece, clearLines, addPenalty, emptyRow, PENALTY, BOARD_HEIGHT, type Board } from '../../shared/board';
+import { createBoard, isValid, lockPiece, clearLines, addPenalty, emptyRow, PENALTY, type Board } from '../../shared/board';
 import type { GameMode } from '../../shared/modes';
 import { move, rotatePiece, createPiece, canSpawn, hardDrop } from '../../shared/moves';
 import type { Piece, PieceType } from '../../shared/pieces';
@@ -150,9 +150,9 @@ export const visibleBoard = (state: GameState): Board => {
     }
     const isPenalty = (row: number[]) => row.every((cell) => cell === PENALTY);
     const newBoard: Board = state.board.filter((row) => isPenalty(row));
-    const add = state.board.length - newBoard.length
+    const add = state.board.length - newBoard.length;
     for (let i = 0; i < add; i++) {
         newBoard.unshift(emptyRow());
     }
-    return newBoard
-}
+    return newBoard;
+};

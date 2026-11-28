@@ -81,14 +81,14 @@ All messages go over socket.io. The types are in `src/client/store/protocol.ts`.
 | Message | Direction | Data | Meaning |
 |---|---|---|---|
 | `joinRoom` | Client → Server | `{ room, player }` | Join or create a room. Refused while a round is running, or if the name is taken. |
-| `startGame` | Client → Server | – | The host starts a round, or the next one |
+| `startGame` | Client → Server | { mode } | The host starts a round, or the next one |
 | `requestPieces` | Client → Server | `{ from }` | Send the shared sequence from index `from`. The client asks when fewer than 7 pieces are queued. |
 | `boardChanged` | Client → Server | `{ spectrum }` | A piece locked; pass the column heights on to the opponents |
 | `linesCleared` | Client → Server | `{ count }` | Send `count - 1` red lines to each opponent still playing |
 | `lost` | Client → Server | – | The player topped out |
 | `roomUpdate` | Server → room | `{ host, players }` | Someone joined or left, or the host changed |
 | `joinError` | Server → player | message | Why `joinRoom` was refused |
-| `gameStarted` | Server → room | `{ pieces }` | A new round, with the first pieces. Clients reset their board and results. |
+| `gameStarted` | Server → room | `{ pieces, mode }` | A new round, with the first pieces. Clients reset their board and results. |
 | `pieces` | Server → player | `{ pieces }` | Answer to `requestPieces` |
 | `spectrum` | Server → room | `{ name, spectrum }` | An opponent's column heights |
 | `penalty` | Server → player | `{ lines, from }` | Red lines to add, and who sent them |
