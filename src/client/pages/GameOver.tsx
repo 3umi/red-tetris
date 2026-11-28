@@ -16,6 +16,7 @@ export const GameOver = () => {
     const game = useAppSelector((state) => state.game);
     const { mine, newBest } = useAppSelector((state) => state.scores);
     const { me, host, winner } = room;
+    const isHost = me === host;
     // Count the round's players, not the room's: someone may have joined since it ended.
     const total = roundSize(room);
     const solo = total <= 1;
@@ -48,11 +49,11 @@ export const GameOver = () => {
                         ? <span className="new-best">New best</span>
                         : mine && <span className="muted">{`Best ${formatScore(mine.best)}`}</span>}
                 </p>
-                <ModePicker mode={mode} onChange={setMode} disabled={me !== host} />
-                <button className="button button-wide" disabled={me !== host} onClick={() => dispatch(startRequested(mode))}>
+                <ModePicker mode={mode} onChange={setMode} disabled={!isHost} />
+                <button className="button button-wide" disabled={!isHost} onClick={() => dispatch(startRequested(mode))}>
                     Restart game
                 </button>
-                <p className="muted start-note">Only the host can restart</p>
+                {!isHost && <p className="muted start-note">Only the host can restart</p>}
                 <PixelArt art={redForestLeft} cell={16} className="side-forest side-forest-left" />
             </section>
             <section className="centre">

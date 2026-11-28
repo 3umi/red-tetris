@@ -53,7 +53,7 @@ export const Lobby = () => {
                 <button className="button button-wide" disabled={!isHost} onClick={() => dispatch(startRequested(mode))}>
                     Start game
                 </button>
-                <p className="muted start-note">Only the host can start</p>
+                {!isHost && <p className="muted start-note">Only the host can start</p>}
             </section>
             <section className="centre">
                 <div className="centre-status">{`Waiting for ${host ?? '...'} to start`}</div>

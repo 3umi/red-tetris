@@ -17,4 +17,4 @@ export const ModePicker = ({ mode, onChange, disabled }: {
                 </button>
             ))}
         </div>
-)
+);
