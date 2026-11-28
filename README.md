@@ -25,6 +25,16 @@ Open `http://localhost:3000/<room>/<name>` in a few browser windows, for example
 | ↓ | Soft drop |
 | Space | Hard drop |
 
+### Game modes
+
+The host picks the mode in the lobby, or on the game-over screen before restarting, and the whole room plays it.
+
+| Mode | What changes |
+|---|---|
+| Classic | Nothing: pieces fall one row every 800 ms |
+| Gravity | Pieces fall faster as you clear lines: 100 ms faster every 4 lines, down to 100 ms |
+| Invisible | Pieces that have landed disappear from your own board. The falling piece and red lines stay visible, opponents still see your real spectrum, and the game-over screen shows the whole board. |
+
 ### Scoring
 
 Each round starts from 0. Red lines never take points away.
@@ -35,7 +45,13 @@ Each round starts from 0. Red lines never take points away.
 | Soft drop (↓) | 1 per row |
 | Hard drop (Space) | 2 per row |
 
-The game screen shows your score and lines. When a round ends, the browser saves your best score, rounds played and wins under your name, in `localStorage`. They show in the lobby, on the game-over screen (with a "New best" badge), and as a top 5 on the home page, under "Best on this device". They stay on that browser only.
+The game screen shows your score and lines. When a round ends, the browser saves your best score, rounds played and wins under your name, in `localStorage`, separately for each mode: a round only competes with your best in the same mode.
+
+- **Lobby:** your best in each mode, and your rounds and wins over all modes.
+- **Game and game-over screens:** your best in the mode being played. The game-over screen shows a "New best" badge when you beat it.
+- **Home page:** the top 5 scores on this device across all modes, each with its mode, under "Best on this device".
+
+They stay on that browser only.
 
 ### Configuration
 
@@ -100,14 +116,14 @@ All messages go over socket.io. The types are in `src/client/store/protocol.ts`.
 | Message | Direction | Data | Meaning |
 |---|---|---|---|
 | `joinRoom` | Client → Server | `{ room, player }` | Join or create a room. Refused while a round is running, or if the name is taken. |
-| `startGame` | Client → Server | { mode } | The host starts a round, or the next one |
+| `startGame` | Client → Server | `{ mode }` | The host starts a round, or the next one, in `classic`, `gravity` or `invisible` |
 | `requestPieces` | Client → Server | `{ from }` | Send the shared sequence from index `from`. The client asks when fewer than 7 pieces are queued. |
 | `boardChanged` | Client → Server | `{ spectrum }` | A piece locked; pass the column heights on to the opponents |
 | `linesCleared` | Client → Server | `{ count }` | Send `count - 1` red lines to each opponent still playing |
 | `lost` | Client → Server | – | The player topped out |
 | `roomUpdate` | Server → room | `{ host, players }` | Someone joined or left, or the host changed |
 | `joinError` | Server → player | message | Why `joinRoom` was refused |
-| `gameStarted` | Server → room | `{ pieces, mode }` | A new round, with the first pieces. Clients reset their board and results. |
+| `gameStarted` | Server → room | `{ pieces, mode }` | A new round, with the first pieces and the mode. Clients reset their board and results. |
 | `pieces` | Server → player | `{ pieces }` | Answer to `requestPieces` |
 | `spectrum` | Server → room | `{ name, spectrum }` | An opponent's column heights |
 | `penalty` | Server → player | `{ lines, from }` | Red lines to add, and who sent them |
