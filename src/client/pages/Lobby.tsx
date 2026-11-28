@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Board } from '../components/Board';
 import { PixelArt } from '../components/PixelArt';
+import { ModePicker } from '../components/ModePicker';
 import { pelicanOnDark } from '../art/pelican';
 import { createBoard } from '../../shared/board';
 import { useAppDispatch, useAppSelector } from '../hooks/hooks';
 import { startRequested } from '../store/roomSlice';
 import { describeRecord } from '../scores/format';
-import { GAME_MODES, type GameMode } from '../../shared/modes';
+import type { GameMode } from '../../shared/modes';
 
 // The pile shown on the lobby board in Design.pdf, as a hint of what is coming.
 const PILE = ['0000004400', '0003044000', '0073305500', '7773226550', '1111226660'];
@@ -48,18 +49,7 @@ export const Lobby = () => {
                     ))}
                 </ul>
                 <div className="spacer" />
-                <div className="modes">
-                    {GAME_MODES.map((option) => (
-                        <button
-                            key={option}
-                            className={`button mode ${option === mode ? 'mode-selected' : ''}`}
-                            disabled={!isHost}
-                            onClick={() => setMode(option)}
-                        >
-                            {option}
-                        </button>
-                    ))}
-                </div>
+                <ModePicker mode={mode} onChange={setMode} disabled={!isHost} />
                 <button className="button button-wide" disabled={!isHost} onClick={() => dispatch(startRequested(mode))}>
                     Start game
                 </button>

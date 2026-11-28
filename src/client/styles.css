@@ -642,6 +642,27 @@ button, input {
     max-width: 100%;
 }
 
+.room-over .modes {
+    width: 333px;
+    max-width: 100%;
+}
+
+.room-over .mode {
+    width: auto;
+    background: transparent;
+    color: var(--cream);
+    border-color: var(--cream);
+}
+
+.room-over .mode-selected {
+    background: var(--cream);
+    color: var(--ink);
+}
+
+.room-over .side:not(.side-right) {
+    padding-bottom: 220px;
+}
+
 .side-forest {
     position: absolute;
     bottom: -12px;
