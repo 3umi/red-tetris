@@ -7,7 +7,7 @@ import { Lobby } from './pages/Lobby';
 import { Game } from './pages/Game';
 import { GameOver } from './pages/GameOver';
 import { Home } from './pages/Home';
-import { createScoreBook } from './scores/scoreBook';
+import { createScoreBook, type PlayerRecord } from './scores/scoreBook';
 
 // DEVELOPMENT ONLY: renders each screen with the example data from Design.pdf, so the
 // screens can be compared with the design without a full multiplayer round.
@@ -30,12 +30,16 @@ const OVER_BOARD = board([
 // Example records, kept in memory so the preview never touches real saved scores.
 const exampleBook = () => {
     const book = createScoreBook(null);
-    [['sara', 4820, true], ['oumaima', 3260, true], ['adam', 2140, false], ['youssef', 980, false]]
-        .forEach(([name, score, won]) => book.record(name as string, { score: score as number, won: won as boolean }));
-    book.record('oumaima', { score: 1200, won: false });
+    ([
+        ['sara', 'classic', 4820, true], ['oumaima', 'classic', 3260, true], ['adam', 'gravity', 2140, false],
+        ['oumaima', 'invisible', 1540, false], ['youssef', 'classic', 980, false], ['oumaima', 'classic', 1200, false],
+    ] as const).forEach(([name, mode, score, won]) => book.record(name, { mode, score, won }));
     return book;
 };
-const mine = { name: 'oumaima', best: 3260, rounds: 2, wins: 1 };
+const mine: PlayerRecord = {
+    name: 'oumaima',
+    modes: { classic: { best: 3260, rounds: 2, wins: 1 }, invisible: { best: 1540, rounds: 1, wins: 0 } },
+};
 
 const opponent = (name: string, status: Opponent['status'], spectrum: number[]): [string, Opponent] =>
     [name, { name, status, spectrum }];
@@ -89,7 +93,7 @@ const states: Record<string, Partial<RootState>> = {
             ]),
         },
         game: { ...initialGame, status: 'lost', board: OVER_BOARD, score: 3620, lines: 14 },
-        scores: { mine: { ...mine, best: 3620, rounds: 3 }, newBest: true, top: [] },
+        scores: { mine: { ...mine, modes: { ...mine.modes, classic: { best: 3620, rounds: 3, wins: 1 } } }, newBest: true, top: [] },
     },
 };
 
