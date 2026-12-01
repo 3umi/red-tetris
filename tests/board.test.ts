@@ -22,46 +22,46 @@ describe('createBoard', () => {
 
 describe('isValid', () => {
     it('is valid at the top of an empty board', () => {
-        expect(isValid(createBoard(), { type: 'T', shape: T, x: 0, y: 0 })).toBe(true);
+        expect(isValid(createBoard(), { type: 'T', shape: T, rotation: 0, x: 0, y: 0 })).toBe(true);
     });
     it('is invalid one column past the left wall', () => {
-        expect(isValid(createBoard(), { type: 'T', shape: T, x: -1, y: 0 })).toBe(false);
+        expect(isValid(createBoard(), { type: 'T', shape: T, rotation: 0, x: -1, y: 0 })).toBe(false);
     });
     it('is valid touching the right wall', () => {
-        expect(isValid(createBoard(), { type: 'T', shape: T, x: 7, y: 0 })).toBe(true);
+        expect(isValid(createBoard(), { type: 'T', shape: T, rotation: 0, x: 7, y: 0 })).toBe(true);
     });
     it('is invalid one column past the right wall', () => {
-        expect(isValid(createBoard(), { type: 'T', shape: T, x: 8, y: 0 })).toBe(false);
+        expect(isValid(createBoard(), { type: 'T', shape: T, rotation: 0, x: 8, y: 0 })).toBe(false);
     });
     it('is invalid one row below the floor', () => {
-        expect(isValid(createBoard(), { type: 'T', shape: T, x: 0, y: 19 })).toBe(false);
+        expect(isValid(createBoard(), { type: 'T', shape: T, rotation: 0, x: 0, y: 19 })).toBe(false);
     });
     it('is invalid when overlapping a locked block', () => {
         const board = createBoard();
         board[1][1] = 1;
-        expect(isValid(board, { type: 'T', shape: T, x: 0, y: 0 })).toBe(false);
+        expect(isValid(board, { type: 'T', shape: T, rotation: 0, x: 0, y: 0 })).toBe(false);
     });
     it('is valid when only the empty row is below the floor', () => {
-        expect(isValid(createBoard(), { type: 'T', shape: T, x: 0, y: 18 })).toBe(true);
+        expect(isValid(createBoard(), { type: 'T', shape: T, rotation: 0, x: 0, y: 18 })).toBe(true);
     });
 });
 
 describe('lockPiece', () => {
     it('writes the piece cells into the board', () => {
-        const board = lockPiece(createBoard(), { type: 'T', shape: T, x: 3, y: 18 });
+        const board = lockPiece(createBoard(), { type: 'T', shape: T, rotation: 0, x: 3, y: 18 });
         expect(board[18][4]).toBe(CELL.T);
         expect(board[19][3]).toBe(CELL.T);
         expect(board[19][4]).toBe(CELL.T);
         expect(board[19][5]).toBe(CELL.T);
     });
     it('writes the value of the piece type', () => {
-        const board = lockPiece(createBoard(), { type: 'O', shape: O, x: 0, y: 18 });
+        const board = lockPiece(createBoard(), { type: 'O', shape: O, rotation: 0, x: 0, y: 18 });
         expect(board[19][0]).toBe(CELL.O);
         expect(board[19][2]).toBe(0);
     });
     it('does not change the original board', () => {
         const board = createBoard();
-        lockPiece(board, { type: 'T', shape: T, x: 3, y: 18 });
+        lockPiece(board, { type: 'T', shape: T, rotation: 0, x: 3, y: 18 });
         expect(board).toEqual(createBoard());
     });
 });

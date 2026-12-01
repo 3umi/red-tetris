@@ -71,7 +71,7 @@ const states: Record<string, Partial<RootState>> = {
             ...initialGame,
             status: 'lost',
             board: GAME_BOARD,
-            piece: { type: 'T', shape: [[0, 1, 0], [1, 1, 1], [0, 0, 0]], x: 3, y: 5 },
+            piece: { type: 'T', shape: [[0, 1, 0], [1, 1, 1], [0, 0, 0]], rotation: 0, x: 3, y: 5 },
             penalty: 2,
             lastPenaltyFrom: 'adam',
             score: 2340,

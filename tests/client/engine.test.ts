@@ -5,7 +5,7 @@ import {
 } from '../../src/client/game/engine';
 import type { GameMode } from '../../src/shared/modes';
 import { createBoard, fullRow, penaltyRow, BOARD_HEIGHT } from '../../src/shared/board';
-import { CELL } from '../../src/shared/pieces';
+import { CELL, Piece } from '../../src/shared/pieces';
 import { createPiece, hardDrop } from '../../src/shared/moves';
 
 const fallTo = (state: GameState, y: number): GameState =>
@@ -152,7 +152,7 @@ describe('score', () => {
         for (let y = BOARD_HEIGHT - rows; y < BOARD_HEIGHT; y++) {
             board[y] = [...fullRow().slice(0, 9), 0];
         }
-        const vertical = { type: 'I' as const, shape: [[0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0]], x: 7, y: 0 };
+        const vertical: Piece = { type: 'I' as const, shape: [[0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0]], rotation: 1, x: 7, y: 0 };
         return { ...startGame(['T', 'O']), board, piece: vertical };
     };
 

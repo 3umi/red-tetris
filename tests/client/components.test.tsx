@@ -339,7 +339,7 @@ describe('drawing', () => {
         expect(bars).toEqual(['50%', '100%', '0%']);
     });
     it('draws the falling piece over the board without tables', () => {
-        const { container } = render(<Board board={createBoard()} piece={{ type: 'O', shape: [[1, 1], [1, 1]], x: 0, y: 0 }} />);
+        const { container } = render(<Board board={createBoard()} piece={{ type: 'O', shape: [[1, 1], [1, 1]], rotation: 0, x: 0, y: 0 }} />);
         expect(container.querySelectorAll('.cell')).toHaveLength(200);
         expect(container.querySelectorAll('.cell-2')).toHaveLength(4);
         expect(container.querySelector('table')).toBe(null);
