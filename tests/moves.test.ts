@@ -31,10 +31,10 @@ describe('rotatePiece', () => {
         const newPiece = rotatePiece(createBoard(), piece);
         expect(newPiece.shape).toEqual([[0,1,0], [0,1,1], [0,1,0]]);
     });
-    it('stays in place when the wall blocks rotation', () => {
+    it('kicks an I away from the right wall', () => {
         const piece: Piece = {type: 'I', shape: rotate(I), rotation: 1, x: 7, y: 0};
         const newPiece = rotatePiece(createBoard(), piece);
-        expect(newPiece).toEqual(piece);
+        expect(newPiece).toMatchObject({ x: 6, y: 0, rotation: 2 });
     });
 });
 

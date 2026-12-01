@@ -1,5 +1,22 @@
-import { Piece, PieceType, SHAPES, rotate} from './pieces'
+import { Piece, PieceType, SHAPES, Rotation, rotate} from './pieces'
 import { Board, isValid, BOARD_WIDTH } from './board'
+
+type Kick = [dx: number, dy: number];
+type KickTable = [Kick[], Kick[], Kick[], Kick[]];
+
+const JLSTZ_KICKS: KickTable = [
+    [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+    [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+    [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+    [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+];
+
+const I_KICKS: KickTable = [
+    [[0, 0], [-2, 0], [1, 0], [-2, 1], [1, -2]],
+    [[0, 0], [-1, 0], [2, 0], [-1, -2], [2, 1]],
+    [[0, 0], [2, 0], [-1, 0], [2, -1], [-1, 2]],
+    [[0, 0], [1, 0], [-2, 0], [1, 2], [-2, -1]],
+];
 
 export const move = (board: Board, piece: Piece, dx: number, dy: number): Piece => {
     const newPiece = {...piece, x: piece.x + dx, y: piece.y + dy};
@@ -7,8 +24,20 @@ export const move = (board: Board, piece: Piece, dx: number, dy: number): Piece 
 }
 
 export const rotatePiece = (board: Board, piece: Piece): Piece => {
-    const newPiece = {...piece, shape: rotate(piece.shape)};
-    return isValid(board, newPiece) ? newPiece : piece;
+    if (piece.type === 'O') {
+        return piece;
+    }
+    const row: Kick[] = piece.type === 'I' ? I_KICKS[piece.rotation] : JLSTZ_KICKS[piece.rotation];
+    const newShape = rotate(piece.shape);
+    const newRotation = ((piece.rotation + 1) % 4) as Rotation;
+
+    for (const [dx, dy] of row) {
+        const candidate: Piece = {...piece, shape: newShape, rotation: newRotation, x: piece.x + dx, y: piece.y + dy};
+        if (isValid(board, candidate)) {
+            return candidate;
+        }
+    }
+    return piece;
 }
 
 export const createPiece = (type: PieceType): Piece => {
