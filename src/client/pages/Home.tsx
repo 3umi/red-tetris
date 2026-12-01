@@ -4,7 +4,7 @@ import { PixelArt } from '../components/PixelArt';
 import { pelican } from '../art/pelican';
 import { forest } from '../art/forest';
 import { useAppSelector } from '../hooks/hooks';
-import { formatScore } from '../scores/format';
+import { formatScore, modeLabel } from '../scores/format';
 
 export const MAX_NAME_LENGTH = 32;
 
@@ -48,10 +48,11 @@ export const Home = ({ error }: { error?: string | null }) => {
                     <section className="best-scores">
                         <h2 className="best-scores-title">Best on this device</h2>
                         <ol aria-label="Best scores">
-                            {top.map((record) => (
-                                <li key={record.name}>
-                                    <span>{record.name}</span>
-                                    <span>{formatScore(record.best)}</span>
+                            {top.map(({ name, mode, best }) => (
+                                <li key={`${name}-${mode}`}>
+                                    <span>{name}</span>
+                                    <span className="best-mode">{modeLabel(mode)}</span>
+                                    <span>{formatScore(best)}</span>
                                 </li>
                             ))}
                         </ol>

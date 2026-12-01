@@ -1,6 +1,6 @@
 import { Board } from '../components/Board';
 import { Spectrum } from '../components/Spectrum';
-import { formatScore } from '../scores/format';
+import { bestIn, formatScore } from '../scores/format';
 import { useAppSelector, useControls, useGravity } from '../hooks/hooks';
 import { fallInterval, visibleBoard } from '../game/engine';
 import type { Opponent } from '../store/roomSlice';
@@ -27,7 +27,7 @@ export const OpponentList = ({ opponents, label = (o) => STATUS_LABEL[o.status] 
 export const Game = ({ onLeave }: { onLeave: () => void }) => {
     const { room, players, outOrder, opponents } = useAppSelector((state) => state.room);
     const game = useAppSelector((state) => state.game);
-    const mine = useAppSelector((state) => state.scores.mine);
+    const best = useAppSelector((state) => bestIn(state.scores.mine, state.game.mode));
     const playing = game.status === 'playing';
     useGravity(playing, fallInterval(game));
     useControls(playing);
@@ -59,7 +59,7 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
                         <dd className="display stat-mode" aria-label="Mode">{game.mode}</dd>
                     </div>
                 </dl>
-                {mine && <div className="muted">{`Your best ${formatScore(mine.best)}`}</div>}
+                {best !== null && <div className="muted">{`Your best ${formatScore(best)}`}</div>}
                 <div className="spacer" />
                 <button className="leave" onClick={onLeave}>Leave game</button>
             </section>

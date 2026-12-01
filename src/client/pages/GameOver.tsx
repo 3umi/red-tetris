@@ -5,7 +5,7 @@ import { ModePicker } from '../components/ModePicker';
 import { redForestLeft, redForestRight } from '../art/forest';
 import { useAppDispatch, useAppSelector } from '../hooks/hooks';
 import { startRequested } from '../store/roomSlice';
-import { formatScore } from '../scores/format';
+import { bestIn, formatScore } from '../scores/format';
 import { placeOf, ordinal, roundSize } from '../game/placing';
 import { OpponentList } from './Game';
 import type { GameMode } from '../../shared/modes';
@@ -15,6 +15,7 @@ export const GameOver = () => {
     const room = useAppSelector((state) => state.room);
     const game = useAppSelector((state) => state.game);
     const { mine, newBest } = useAppSelector((state) => state.scores);
+    const best = bestIn(mine, game.mode);
     const { me, host, winner } = room;
     const isHost = me === host;
     // Count the round's players, not the room's: someone may have joined since it ended.
@@ -47,7 +48,7 @@ export const GameOver = () => {
                     {`Score ${formatScore(game.score)}`}
                     {newBest
                         ? <span className="new-best">New best</span>
-                        : mine && <span className="muted">{`Best ${formatScore(mine.best)}`}</span>}
+                        : best !== null && <span className="muted">{`Best ${formatScore(best)}`}</span>}
                 </p>
                 <ModePicker mode={mode} onChange={setMode} disabled={!isHost} />
                 <button className="button button-wide" disabled={!isHost} onClick={() => dispatch(startRequested(mode))}>

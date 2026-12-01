@@ -231,6 +231,9 @@ button, input {
 .best-scores li span:last-child {
     font-weight: 600;
 }
+.best-scores .best-mode {
+    color: var(--muted);
+}
 
 /* ---------- Room layout: three columns ---------- */
 

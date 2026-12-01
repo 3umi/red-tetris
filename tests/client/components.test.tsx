@@ -267,27 +267,31 @@ describe('game over', () => {
 describe('scores', () => {
     const playedBefore = () => {
         const book = createScoreBook(null);
-        book.record('oumaima', { score: 1200, won: true });
-        book.record('sara', { score: 4800, won: false });
+        book.record('oumaima', { mode: 'classic', score: 1200, won: true });
+        book.record('oumaima', { mode: 'gravity', score: 300, won: false });
+        book.record('sara', { mode: 'invisible', score: 4800, won: false });
         return book;
     };
+    const PIECES = ['T', 'O', 'I', 'S', 'Z', 'J', 'L', 'T'];
 
-    it('lists the best scores on this device on the home page', () => {
+    it('lists the best scores on this device on the home page, across modes, with each mode', () => {
         renderApp('/', { scoreBook: playedBefore() });
         const list = within(screen.getByRole('list', { name: 'Best scores' }));
-        expect(list.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['sara4,800', 'oumaima1,200']);
+        expect(list.getAllByRole('listitem').map((item) => item.textContent))
+            .toEqual(['saraInvisible4,800', 'oumaimaClassic1,200', 'oumaimaGravity300']);
     });
     it('shows no list before anyone has scored', () => {
         renderApp('/');
         expect(screen.queryByRole('list', { name: 'Best scores' })).toBe(null);
     });
-    it('shows my record in the lobby, my score while playing, and a new best at the end', () => {
+    it('shows my bests per mode in the lobby, my score while playing, and my best at the end', () => {
         const app = renderApp('/pelicans/oumaima', { scoreBook: playedBefore() });
         const server = app.connections.last();
         act(() => server.serverSends('roomUpdate', { host: 'oumaima', players: ['oumaima', 'sara'] }));
-        expect(screen.getByText('Best 1,200 · 1 round · 1 win')).toBeTruthy();
+        expect(screen.getByText('Classic 1,200 · Gravity 300 · Invisible –')).toBeTruthy();
+        expect(screen.getByText('2 rounds · 1 win')).toBeTruthy();
 
-        act(() => server.serverSends('gameStarted', { pieces: ['T', 'O', 'I', 'S', 'Z', 'J', 'L', 'T'] }));
+        act(() => server.serverSends('gameStarted', { pieces: PIECES, mode: 'classic' }));
         expect(screen.getByLabelText('Score').textContent).toBe('0');
         expect(screen.getByText('Your best 1,200')).toBeTruthy();
         key(' ');
@@ -300,11 +304,21 @@ describe('scores', () => {
         expect(screen.queryByText('New best')).toBe(null);
         expect(screen.getByText('Best 1,200')).toBeTruthy();
     });
+    it('compares a round only with bests of its own mode', () => {
+        const app = renderApp('/pelicans/oumaima', { scoreBook: playedBefore() });
+        const server = app.connections.last();
+        act(() => server.serverSends('roomUpdate', { host: 'oumaima', players: ['oumaima'] }));
+        act(() => server.serverSends('gameStarted', { pieces: PIECES, mode: 'invisible' }));
+        expect(screen.queryByText(/Your best/)).toBe(null);
+        key(' ');
+        act(() => server.serverSends('gameOver', { winner: null, lost: ['oumaima'] }));
+        expect(screen.getByText('New best')).toBeTruthy();
+    });
     it('marks a new best on the game-over screen', () => {
         const app = renderApp('/solo/newcomer');
         const server = app.connections.last();
         act(() => server.serverSends('roomUpdate', { host: 'newcomer', players: ['newcomer'] }));
-        act(() => server.serverSends('gameStarted', { pieces: ['T', 'O', 'I', 'S', 'Z', 'J', 'L', 'T'] }));
+        act(() => server.serverSends('gameStarted', { pieces: PIECES, mode: 'classic' }));
         key(' ');
         act(() => server.serverSends('gameOver', { winner: null, lost: ['newcomer'] }));
         expect(screen.getByText('New best')).toBeTruthy();
