@@ -40,16 +40,10 @@ const isModeRecord = (value: unknown): value is ModeRecord => {
     return typeof record === 'object' && record !== null && [record.best, record.rounds, record.wins].every(isCount);
 };
 
-// A saved record in today's format, or in the first one (one best for every mode, saved
-// before game modes existed), which counts as classic. Anything else is dropped.
 const readRecord = (name: string, value: unknown): PlayerRecord | null => {
     const saved = value as { name?: unknown; modes?: unknown };
     if (typeof saved !== 'object' || saved === null || saved.name !== name) {
         return null;
-    }
-    if (isModeRecord(saved) && saved.modes === undefined) {
-        const { best, rounds, wins } = saved;
-        return { name, modes: { classic: { best, rounds, wins } } };
     }
     if (typeof saved.modes !== 'object' || saved.modes === null) {
         return null;

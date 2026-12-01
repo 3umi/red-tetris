@@ -66,18 +66,6 @@ describe('score book', () => {
         expect(book.top(5).map(({ name, mode }) => `${name} ${mode}`))
             .toEqual(['alice gravity', 'bob classic', 'bob invisible']);
     });
-    it('reads records saved before game modes existed as classic', () => {
-        const storage = memoryStorage({
-            [STORAGE_KEY]: JSON.stringify({ alice: { name: 'alice', best: 1200, rounds: 3, wins: 1 } }),
-        });
-        const book = createScoreBook(storage);
-        expect(book.get('alice')).toEqual({ name: 'alice', modes: { classic: { best: 1200, rounds: 3, wins: 1 } } });
-        book.record('alice', { mode: 'gravity', score: 400, won: false });
-        expect(JSON.parse(storage.data[STORAGE_KEY]).alice).toEqual({
-            name: 'alice',
-            modes: { classic: { best: 1200, rounds: 3, wins: 1 }, gravity: { best: 400, rounds: 1, wins: 0 } },
-        });
-    });
     it('ignores broken or tampered data in storage', () => {
         const storage = memoryStorage({
             [STORAGE_KEY]: JSON.stringify({
