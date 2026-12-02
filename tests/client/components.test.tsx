@@ -188,6 +188,23 @@ describe('room', () => {
         act(() => server.serverSends('roomUpdate', { host: 'oumaima', players: ['oumaima', 'sara'] }));
         expect(screen.getByText('2 of 2 still playing')).toBeTruthy();
     });
+    it('hides the red lines counter in a solo round', () => {
+        const app = renderApp('/pelicans/oumaima');
+        const server = app.connections.last();
+        act(() => server.serverSends('roomUpdate', { host: 'oumaima', players: ['oumaima'] }));
+        act(() => server.serverSends('gameStarted', { pieces: ['T'] }));
+        expect(screen.getByText('1 of 1 still playing')).toBeTruthy();
+        expect(screen.queryByLabelText('Red lines under you')).toBe(null);
+        expect(screen.queryByText('Red lines under you')).toBe(null);
+    });
+    it('keeps the red lines counter when an opponent leaves mid-round', () => {
+        const { server } = joinAsHost();
+        act(() => server.serverSends('roomUpdate', { host: 'oumaima', players: ['oumaima', 'sara', 'adam'] }));
+        act(() => server.serverSends('gameStarted', { pieces: ['T'] }));
+        act(() => server.serverSends('penalty', { lines: 1, from: 'adam' }));
+        act(() => server.serverSends('roomUpdate', { host: 'oumaima', players: ['oumaima'] }));
+        expect(screen.getByLabelText('Red lines under you').textContent).toBe('1');
+    });
     it('shows the win when the only opponent disconnects mid-round', () => {
         const { server } = joinAsHost();
         act(() => server.serverSends('gameStarted', { pieces: ['T'] }));
