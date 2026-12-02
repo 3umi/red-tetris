@@ -36,6 +36,11 @@ describe('rotatePiece', () => {
         const newPiece = rotatePiece(createBoard(), piece);
         expect(newPiece).toMatchObject({ x: 6, y: 0, rotation: 2 });
     });
+    it('stays in place when no kick fits', () => {
+        const board = createBoard().map((row) => row.map(() => 1));
+        const piece: Piece = { type: 'T', shape: T, rotation: 0, x: 3, y: 5 };
+        expect(rotatePiece(board, piece)).toEqual(piece);
+    });
 });
 
 describe('createPiece', () => {
