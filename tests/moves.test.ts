@@ -5,21 +5,21 @@ import { T, I, rotate, type Piece, SHAPES } from '../src/shared/pieces';
 
 describe('move', () => {
     it('moves right in open space', () => {
-        const newPiece = move(createBoard(), {type: 'T', shape: T, x: 3, y: 5}, 1, 0);
+        const newPiece = move(createBoard(), {type: 'T', shape: T, rotation: 0, x: 3, y: 5}, 1, 0);
         expect(newPiece.x).toBe(4);
     });
     it('stays in place when moving left into the wall', () => {
-        const piece: Piece = {type: 'T', shape: T, x: 0, y: 0};
+        const piece: Piece = {type: 'T', shape: T, rotation: 0, x: 0, y: 0};
         const newPiece = move(createBoard(), piece, -1, 0);
         expect(newPiece).toEqual(piece);
     });
     it('stays in place when moving down into the floor', () => {
-        const piece: Piece = {type: 'T', shape: T, x: 0, y: 18};
+        const piece: Piece = {type: 'T', shape: T, rotation: 0, x: 0, y: 18};
         const newPiece = move(createBoard(), piece, 0, 1);
         expect(newPiece).toEqual(piece);
     });
     it('does not change the original piece', () => {
-        const piece: Piece = {type: 'T', shape: T, x: 0, y: 0};
+        const piece: Piece = {type: 'T', shape: T, rotation: 0, x: 0, y: 0};
         const newPiece = move(createBoard(), piece, 1, 0);
         expect(piece.x).toBe(0);
     });
@@ -27,14 +27,19 @@ describe('move', () => {
 
 describe('rotatePiece', () => {
     it('rotates in open space', () => {
-        const piece: Piece = {type: 'T', shape: T, x: 3, y: 5};
+        const piece: Piece = {type: 'T', shape: T, rotation: 0, x: 3, y: 5};
         const newPiece = rotatePiece(createBoard(), piece);
         expect(newPiece.shape).toEqual([[0,1,0], [0,1,1], [0,1,0]]);
     });
-    it('stays in place when the wall blocks rotation', () => {
-        const piece: Piece = {type: 'I', shape: rotate(I), x: 7, y: 0};
+    it('kicks an I away from the right wall', () => {
+        const piece: Piece = {type: 'I', shape: rotate(I), rotation: 1, x: 7, y: 0};
         const newPiece = rotatePiece(createBoard(), piece);
-        expect(newPiece).toEqual(piece);
+        expect(newPiece).toMatchObject({ x: 6, y: 0, rotation: 2 });
+    });
+    it('stays in place when no kick fits', () => {
+        const board = createBoard().map((row) => row.map(() => 1));
+        const piece: Piece = { type: 'T', shape: T, rotation: 0, x: 3, y: 5 };
+        expect(rotatePiece(board, piece)).toEqual(piece);
     });
 });
 
@@ -94,7 +99,7 @@ describe('hardDrop', () => {
         expect(piece.y).toBe(17);
     });
     it('returns the same piece when it is already resting', () => {
-        const piece: Piece = {type: 'T', shape: T, x: 3, y: 18};
+        const piece: Piece = {type: 'T', shape: T, rotation: 0, x: 3, y: 18};
         expect(hardDrop(createBoard(), piece)).toBe(piece);
     });
 });

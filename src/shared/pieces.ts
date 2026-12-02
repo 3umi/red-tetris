@@ -1,8 +1,10 @@
 export type Shape = number[][];
 export type PieceType = 'I' | 'O' | 'T' | 'S' | 'Z' | 'J' | 'L';
+export type Rotation = 0 | 1 | 2 | 3;
 export type Piece = {
     type: PieceType,
     shape: Shape,
+    rotation: Rotation,
     x: number,
     y: number
 };
