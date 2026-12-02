@@ -7,6 +7,7 @@ import { App } from '../../src/client/App';
 import { createStore, type RootState } from '../../src/client/store';
 import { initialRoom } from '../../src/client/store/roomSlice';
 import { initialGame, FALL_INTERVAL_MS } from '../../src/client/game/engine';
+import { DROP_EFFECT_MS } from '../../src/client/hooks/useDropEffect';
 import { GameOver } from '../../src/client/pages/GameOver';
 import { PixelArt } from '../../src/client/components/PixelArt';
 import { Spectrum } from '../../src/client/components/Spectrum';
@@ -109,6 +110,9 @@ describe('room', () => {
         expect(drawn()).toBe(4);
         key(' ');
         expect(store.getState().game.locks).toBe(1);
+        // The O streaks down its 2 columns, but doesn't flash where it locked.
+        expect(document.querySelectorAll('.drop-trail')).toHaveLength(2);
+        expect(document.querySelectorAll('.lock-flash')).toHaveLength(0);
         expect(drawn()).toBe(4);
         act(() => server.serverSends('penalty', { lines: 1, from: 'sara' }));
         expect(drawn()).toBe(4 + 10);
@@ -150,6 +154,14 @@ describe('room', () => {
 
         key(' ');
         expect(store.getState().game.locks).toBe(1);
+        // The turned T is 2 columns wide.
+        expect(document.querySelectorAll('.drop-trail')).toHaveLength(2);
+        expect(document.querySelectorAll('.lock-flash')).toHaveLength(4);
+        expect(document.querySelector('.board-shake')).not.toBe(null);
+        act(() => {
+            vi.advanceTimersByTime(DROP_EFFECT_MS);
+        });
+        expect(document.querySelector('.drop-trail, .lock-flash, .board-shake')).toBe(null);
         expect(server.sent('boardChanged')).toHaveLength(1);
 
         act(() => server.serverSends('penalty', { lines: 2, from: 'sara' }));

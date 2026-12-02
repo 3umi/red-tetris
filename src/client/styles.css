@@ -711,3 +711,51 @@ button, input {
         --cell: min(36px, calc((100vw - 41px) / 10));
     }
 }
+
+/* ---------- Effects ---------- */
+
+/* Drawn over the board's cells, placed by grid-column and grid-row. */
+.drop-trail, .lock-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.drop-trail {
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--trail) 65%, transparent));
+    animation: fade-out 0.25s ease-out forwards;
+}
+
+.trail-1 { --trail: var(--piece-1); }
+.trail-2 { --trail: var(--piece-2); }
+.trail-3 { --trail: var(--piece-3); }
+.trail-4 { --trail: var(--piece-4); }
+.trail-5 { --trail: var(--piece-5); }
+.trail-6 { --trail: var(--piece-6); }
+.trail-7 { --trail: var(--piece-7); }
+
+.lock-flash {
+    background: #fff;
+    animation: fade-out 0.3s ease-out forwards;
+}
+
+.board-shake {
+    animation: board-shake 0.2s ease-out;
+}
+
+@keyframes fade-out {
+    from { opacity: 0.75; }
+    to { opacity: 0; }
+}
+
+@keyframes board-shake {
+    0% { transform: none; }
+    30% { transform: translateY(5px); }
+    60% { transform: translateY(-2px); }
+    100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .drop-trail, .lock-flash { display: none; }
+    .board-shake { animation: none; }
+}
