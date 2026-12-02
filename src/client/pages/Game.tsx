@@ -4,6 +4,7 @@ import { Spectrum } from '../components/Spectrum';
 import { bestIn, formatScore } from '../scores/format';
 import { useAppSelector, useControls, useGravity } from '../hooks/hooks';
 import { useDropEffect } from '../hooks/useDropEffect';
+import { HEAVY_DROP_ROWS } from '../game/effects';
 import { fallInterval, speedLevel, visibleBoard } from '../game/engine';
 import type { Opponent } from '../store/roomSlice';
 
@@ -35,6 +36,7 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
     useControls(playing);
     const drop = useDropEffect(game);
     const hardDrop = drop !== null && drop.trails.length > 0;
+    const shake = drop !== null && drop.rows >= HEAVY_DROP_ROWS ? 'board-shake board-shake-heavy' : 'board-shake';
 
     // Count from the room's current players: someone who lost and then left is in
     // outOrder but no longer in players.
@@ -83,7 +85,7 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
             <section className="centre">
                 <div className="centre-status">{game.status === 'lost' ? 'You are out' : ''}</div>
                 {/* A new key restarts the shake for each hard drop. */}
-                <div key={hardDrop ? drop.id : 'still'} className={hardDrop ? 'board-shake' : undefined}>
+                <div key={hardDrop ? drop.id : 'still'} className={hardDrop ? shake : undefined}>
                     <Board board={visibleBoard(game)} piece={game.piece}>
                         {/* Invisible mode hides where pieces lock, so no flash there. A cleared
                             line moves the cells, so no flash either. */}

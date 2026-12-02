@@ -17,10 +17,13 @@ export type DropEffect = {
     trails: Trail[];
     // The piece's cell value, for its colour.
     colour: number;
+    // How many rows the piece fell.
+    rows: number;
 };
 
-// A hard drop is worth showing from 2 rows up.
+// A hard drop is worth showing from 2 rows up, and shakes the board harder from 10.
 export const MIN_TRAIL_ROWS = 2;
+export const HEAVY_DROP_ROWS = 10;
 
 const filledCells = (piece: Piece): Cell[] =>
     piece.shape.flatMap((row, dy) => row.flatMap((filled, dx) => (filled ? [{ x: piece.x + dx, y: piece.y + dy }] : [])));
@@ -31,10 +34,10 @@ export const dropEffect = (board: Board, piece: Piece): DropEffect => {
     const rows = landed.y - piece.y;
     const cells = filledCells(landed);
     if (rows < MIN_TRAIL_ROWS) {
-        return { cells, trails: [], colour: CELL[piece.type] };
+        return { cells, trails: [], colour: CELL[piece.type], rows };
     }
     const tops = new Map<number, number>();
     filledCells(piece).forEach(({ x, y }) => tops.set(x, Math.min(y, tops.get(x) ?? y)));
     const trails = [...tops].map(([x, top]) => ({ x, from: Math.max(0, top), to: top + rows - 1 }));
-    return { cells, trails, colour: CELL[piece.type] };
+    return { cells, trails, colour: CELL[piece.type], rows };
 };

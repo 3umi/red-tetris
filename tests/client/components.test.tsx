@@ -157,7 +157,8 @@ describe('room', () => {
         // The turned T is 2 columns wide.
         expect(document.querySelectorAll('.drop-trail')).toHaveLength(2);
         expect(document.querySelectorAll('.lock-flash')).toHaveLength(4);
-        expect(document.querySelector('.board-shake')).not.toBe(null);
+        // It fell from row 3 to the floor: a heavy drop.
+        expect(document.querySelector('.board-shake-heavy')).not.toBe(null);
         act(() => {
             vi.advanceTimersByTime(DROP_EFFECT_MS);
         });

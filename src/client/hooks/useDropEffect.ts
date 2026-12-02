@@ -3,7 +3,7 @@ import { dropEffect, type DropEffect } from '../game/effects';
 import type { GameState } from '../game/engine';
 
 // How long a drop's marks stay on the board.
-export const DROP_EFFECT_MS = 320;
+export const DROP_EFFECT_MS = 460;
 
 export type ShownDrop = DropEffect & { id: number };
 
