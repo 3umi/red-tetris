@@ -1,9 +1,10 @@
 import { Board } from '../components/Board';
+import { ClearStamp } from '../components/ClearStamp';
 import { DropMarks } from '../components/DropMarks';
 import { Spectrum } from '../components/Spectrum';
 import { bestIn, formatScore } from '../scores/format';
 import { useAppSelector, useControls, useGravity } from '../hooks/hooks';
-import { useDropEffect } from '../hooks/useDropEffect';
+import { useLockEffects } from '../hooks/useLockEffects';
 import { HEAVY_DROP_ROWS } from '../game/effects';
 import { fallInterval, speedLevel, visibleBoard } from '../game/engine';
 import type { Opponent } from '../store/roomSlice';
@@ -34,7 +35,7 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
     const playing = game.status === 'playing';
     useGravity(playing, fallInterval(game));
     useControls(playing);
-    const drop = useDropEffect(game);
+    const { drop, stamp } = useLockEffects(game);
     const hardDrop = drop !== null && drop.trails.length > 0;
     const shake = drop !== null && drop.rows >= HEAVY_DROP_ROWS ? 'board-shake board-shake-heavy' : 'board-shake';
 
@@ -84,13 +85,16 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
             </section>
             <section className="centre">
                 <div className="centre-status">{game.status === 'lost' ? 'You are out' : ''}</div>
-                {/* A new key restarts the shake for each hard drop. */}
-                <div key={hardDrop ? drop.id : 'still'} className={hardDrop ? shake : undefined}>
-                    <Board board={visibleBoard(game)} piece={game.piece}>
-                        {/* Invisible mode hides where pieces lock, so no flash there. A cleared
-                            line moves the cells, so no flash either. */}
-                        {drop && <DropMarks key={drop.id} drop={drop} flash={game.cleared === 0 && game.mode !== 'invisible'} />}
-                    </Board>
+                <div className="board-stage">
+                    {/* A new key restarts the effects for each lock. */}
+                    <div key={drop ? `lock-${drop.id}` : 'still'} className={hardDrop ? shake : undefined}>
+                        <Board board={visibleBoard(game)} piece={game.piece} falls={drop?.falls}>
+                            {/* Invisible mode hides where pieces lock, so no flash there. A cleared
+                                line moves the cells, so no flash either. */}
+                            {drop && <DropMarks drop={drop} flash={drop.cleared.length === 0 && game.mode !== 'invisible'} />}
+                        </Board>
+                    </div>
+                    {stamp && <ClearStamp key={`stamp-${stamp.id}`} lines={stamp.lines} />}
                 </div>
             </section>
             <section className="side side-right">

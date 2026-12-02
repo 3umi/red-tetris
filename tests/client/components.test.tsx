@@ -6,12 +6,14 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { App } from '../../src/client/App';
 import { createStore, type RootState } from '../../src/client/store';
 import { initialRoom } from '../../src/client/store/roomSlice';
-import { initialGame, FALL_INTERVAL_MS } from '../../src/client/game/engine';
-import { DROP_EFFECT_MS } from '../../src/client/hooks/useDropEffect';
+import { initialGame, FALL_INTERVAL_MS, startGame } from '../../src/client/game/engine';
+import { LOCK_EFFECT_MS, STAMP_MS } from '../../src/client/hooks/useLockEffects';
 import { GameOver } from '../../src/client/pages/GameOver';
+import { Game } from '../../src/client/pages/Game';
 import { PixelArt } from '../../src/client/components/PixelArt';
 import { Spectrum } from '../../src/client/components/Spectrum';
 import { Board } from '../../src/client/components/Board';
+import { ClearStamp } from '../../src/client/components/ClearStamp';
 import { useGravity } from '../../src/client/hooks/hooks';
 import { started } from '../../src/client/store/gameSlice';
 import { createBoard } from '../../src/shared/board';
@@ -160,7 +162,7 @@ describe('room', () => {
         // It fell from row 3 to the floor: a heavy drop.
         expect(document.querySelector('.board-shake-heavy')).not.toBe(null);
         act(() => {
-            vi.advanceTimersByTime(DROP_EFFECT_MS);
+            vi.advanceTimersByTime(LOCK_EFFECT_MS);
         });
         expect(document.querySelector('.drop-trail, .lock-flash, .board-shake')).toBe(null);
         expect(server.sent('boardChanged')).toHaveLength(1);
@@ -369,6 +371,51 @@ describe('drawing', () => {
         const { container } = render(<Spectrum heights={[10, 20, 0]} />);
         const bars = [...container.querySelectorAll('.spectrum span')].map((bar) => (bar as HTMLElement).style.height);
         expect(bars).toEqual(['50%', '100%', '0%']);
+    });
+    it('clears a double off the screen in time, while its stamp stays a bit longer', () => {
+        vi.useFakeTimers();
+        const board = createBoard();
+        board[18] = [1, 1, 1, 1, 0, 0, 1, 1, 1, 1];
+        board[19] = [1, 1, 1, 1, 0, 0, 1, 1, 1, 1];
+        board[17][0] = 3;
+        const store = createStore({
+            connect: fakeConnections().connect,
+            scoreBook: createScoreBook(null),
+            preloadedState: {
+                game: { ...startGame(['O', 'T']), board },
+                room: { ...initialRoom, room: 'pelicans', me: 'oumaima', players: ['oumaima'], roster: ['oumaima'], phase: 'playing' },
+            },
+        });
+        render(<Provider store={store}><Game onLeave={() => {}} /></Provider>);
+        key(' ');
+        expect(document.querySelectorAll('.clear-flash')).toHaveLength(2);
+        expect(document.querySelectorAll('.cell-fall')).toHaveLength(1);
+        expect(screen.getByRole('status').textContent).toBe('DOUBLE+300');
+        act(() => {
+            vi.advanceTimersByTime(LOCK_EFFECT_MS);
+        });
+        expect(document.querySelector('.clear-flash, .cell-fall')).toBe(null);
+        expect(screen.getByRole('status')).toBeTruthy();
+        act(() => {
+            vi.advanceTimersByTime(STAMP_MS - LOCK_EFFECT_MS);
+        });
+        expect(screen.queryByRole('status')).toBe(null);
+    });
+    it('drops locked cells after a clear, but not the new piece', () => {
+        const board = createBoard();
+        board[19][0] = 3;
+        board[19][1] = 3;
+        const falls = Array(20).fill(0);
+        falls[19] = 2;
+        const piece = { type: 'O' as const, shape: [[1, 1], [1, 1]], rotation: 0 as const, x: 4, y: 18 };
+        const { container } = render(<Board board={board} piece={piece} falls={falls} />);
+        const falling = container.querySelectorAll('.cell-fall');
+        expect(falling).toHaveLength(2);
+        expect((falling[0] as HTMLElement).style.getPropertyValue('--fall')).toBe('2');
+    });
+    it('stamps the word and the points for a multi-line clear', () => {
+        render(<ClearStamp lines={4} />);
+        expect(screen.getByRole('status').textContent).toBe('TETRIS!+800');
     });
     it('draws the falling piece over the board without tables', () => {
         const { container } = render(<Board board={createBoard()} piece={{ type: 'O', shape: [[1, 1], [1, 1]], rotation: 0, x: 0, y: 0 }} />);

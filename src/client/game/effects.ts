@@ -1,4 +1,4 @@
-import type { Board } from '../../shared/board';
+import { EMPTY, PENALTY, lockPiece, type Board } from '../../shared/board';
 import { hardDrop } from '../../shared/moves';
 import { CELL, type Piece } from '../../shared/pieces';
 
@@ -19,25 +19,48 @@ export type DropEffect = {
     colour: number;
     // How many rows the piece fell.
     rows: number;
+    // The rows the lock cleared, numbered as they were before clearing.
+    cleared: number[];
+    // For each row of the board after clearing, how many rows it fell to get there.
+    falls: number[];
 };
 
 // A hard drop is worth showing from 2 rows up, and shakes the board harder from 10.
 export const MIN_TRAIL_ROWS = 2;
 export const HEAVY_DROP_ROWS = 10;
 
+// The words stamped over the board for clearing 2, 3 or 4 lines with one piece.
+export const CLEAR_WORDS: Record<number, string> = { 2: 'DOUBLE', 3: 'TRIPLE', 4: 'TETRIS!' };
+
 const filledCells = (piece: Piece): Cell[] =>
     piece.shape.flatMap((row, dy) => row.flatMap((filled, dx) => (filled ? [{ x: piece.x + dx, y: piece.y + dy }] : [])));
 
-// Where `piece` lands from where it was, and the path its top cells took to get there.
+// The same rule as clearLines in shared/board: red lines never clear.
+const isFull = (row: number[]) => row.every((cell) => cell !== EMPTY && cell !== PENALTY);
+
+const clearedRows = (board: Board): { cleared: number[]; falls: number[] } => {
+    const cleared = board.flatMap((row, y) => (isFull(row) ? [y] : []));
+    const falls: number[] = Array(board.length).fill(0);
+    board.forEach((row, y) => {
+        if (!isFull(row)) {
+            const fall = cleared.filter((c) => c > y).length;
+            falls[y + fall] = fall;
+        }
+    });
+    return { cleared, falls };
+};
+
+// Where `piece` lands from where it was, the path its top cells took to get there, and
+// the lines it clears.
 export const dropEffect = (board: Board, piece: Piece): DropEffect => {
     const landed = hardDrop(board, piece);
     const rows = landed.y - piece.y;
-    const cells = filledCells(landed);
+    const base = { cells: filledCells(landed), colour: CELL[piece.type], rows, ...clearedRows(lockPiece(board, landed)) };
     if (rows < MIN_TRAIL_ROWS) {
-        return { cells, trails: [], colour: CELL[piece.type], rows };
+        return { ...base, trails: [] };
     }
     const tops = new Map<number, number>();
     filledCells(piece).forEach(({ x, y }) => tops.set(x, Math.min(y, tops.get(x) ?? y)));
     const trails = [...tops].map(([x, top]) => ({ x, from: Math.max(0, top), to: top + rows - 1 }));
-    return { cells, trails, colour: CELL[piece.type], rows };
+    return { ...base, trails };
 };

@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
-import type { Board as BoardData } from '../../shared/board';
+import type { CSSProperties, ReactNode } from 'react';
+import { EMPTY, type Board as BoardData } from '../../shared/board';
 import { CELL, type Piece } from '../../shared/pieces';
 
 type Props = {
     board: BoardData;
     piece?: Piece | null;
+    // For each row, how many rows it just fell after a line clear, to animate the fall.
+    falls?: number[];
     children?: ReactNode;
 };
 
@@ -17,11 +19,15 @@ const withPiece = (board: BoardData, piece: Piece | null | undefined): BoardData
         }))
         : board;
 
-export const Board = ({ board, piece, children }: Props) => (
+export const Board = ({ board, piece, falls, children }: Props) => (
     <div className="board" role="grid" aria-label="Your board">
-        {withPiece(board, piece).flatMap((row, y) => row.map((cell, x) => (
-            <div key={`${x}-${y}`} className={`cell cell-${cell}`} data-cell={cell} />
-        )))}
+        {withPiece(board, piece).flatMap((row, y) => row.map((cell, x) => {
+            // Only locked cells fall, never the new piece.
+            const fall = board[y][x] !== EMPTY ? falls?.[y] ?? 0 : 0;
+            return fall > 0
+                ? <div key={`${x}-${y}`} className={`cell cell-${cell} cell-fall`} data-cell={cell} style={{ '--fall': fall } as CSSProperties} />
+                : <div key={`${x}-${y}`} className={`cell cell-${cell}`} data-cell={cell} />;
+        }))}
         {children}
     </div>
 );

@@ -778,7 +778,73 @@ button, input {
     100% { transform: none; }
 }
 
+/* A cleared row flashes white and squeezes shut, then the rows above drop into place. */
+.clear-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: #fff;
+    animation: clear-flash 0.3s ease-in forwards;
+}
+
+.cell-fall {
+    animation: cell-fall 0.26s cubic-bezier(0.3, 1.35, 0.6, 1) 0.14s backwards;
+}
+
+@keyframes clear-flash {
+    0%, 45% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: scaleY(0); }
+}
+
+@keyframes cell-fall {
+    from { transform: translateY(calc(var(--fall) * (var(--cell) + 1px) * -1)); }
+    to { transform: none; }
+}
+
+/* The stamp for 2 to 4 lines, over the middle of the board. */
+.board-stage {
+    position: relative;
+}
+
+.clear-stamp {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    z-index: 2;
+    padding: 8px 18px 10px;
+    background: var(--cream);
+    border: 5px solid var(--red);
+    color: var(--red);
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, -50%) rotate(-8deg);
+    animation: stamp-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both, stamp-out 0.25s ease-in 0.85s forwards;
+}
+
+.clear-stamp-word {
+    font-size: calc(var(--cell) * 2.1);
+    font-weight: 800;
+}
+
+.clear-stamp-points {
+    margin-top: 4px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@keyframes stamp-in {
+    from { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(2.6); }
+    to { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
+}
+
+@keyframes stamp-out {
+    to { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .drop-trail, .lock-flash { display: none; }
-    .board-shake { animation: none; }
+    .drop-trail, .lock-flash, .clear-flash { display: none; }
+    .board-shake, .cell-fall { animation: none; }
+    .clear-stamp { animation: stamp-out 0.25s ease-in 0.85s forwards; }
 }
