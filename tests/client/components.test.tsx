@@ -7,7 +7,7 @@ import { App } from '../../src/client/App';
 import { createStore, type RootState } from '../../src/client/store';
 import { initialRoom } from '../../src/client/store/roomSlice';
 import { initialGame, FALL_INTERVAL_MS, startGame } from '../../src/client/game/engine';
-import { LOCK_EFFECT_MS, STAMP_MS } from '../../src/client/hooks/useLockEffects';
+import { LOCK_EFFECT_MS, PENALTY_EFFECT_MS, STAMP_MS } from '../../src/client/hooks/useLockEffects';
 import { GameOver } from '../../src/client/pages/GameOver';
 import { Game } from '../../src/client/pages/Game';
 import { PixelArt } from '../../src/client/components/PixelArt';
@@ -15,7 +15,7 @@ import { Spectrum } from '../../src/client/components/Spectrum';
 import { Board } from '../../src/client/components/Board';
 import { ClearStamp } from '../../src/client/components/ClearStamp';
 import { useGravity } from '../../src/client/hooks/hooks';
-import { started } from '../../src/client/store/gameSlice';
+import { penaltyReceived, started } from '../../src/client/store/gameSlice';
 import { createBoard } from '../../src/shared/board';
 import { fakeConnections } from './fakeSocket';
 import { createScoreBook, type ScoreBook } from '../../src/client/scores/scoreBook';
@@ -400,6 +400,28 @@ describe('drawing', () => {
             vi.advanceTimersByTime(STAMP_MS - LOCK_EFFECT_MS);
         });
         expect(screen.queryByRole('status')).toBe(null);
+    });
+    it('flashes the board, raises the stack and bumps the counter when red lines come in', () => {
+        vi.useFakeTimers();
+        const store = createStore({
+            connect: fakeConnections().connect,
+            scoreBook: createScoreBook(null),
+            preloadedState: {
+                game: startGame(['O', 'T']),
+                room: { ...initialRoom, room: 'pelicans', me: 'oumaima', players: ['oumaima', 'adam'], roster: ['oumaima', 'adam'], phase: 'playing' },
+            },
+        });
+        render(<Provider store={store}><Game onLeave={() => {}} /></Provider>);
+        act(() => {
+            store.dispatch(penaltyReceived({ lines: 2, from: 'adam' }));
+        });
+        expect(document.querySelector('.penalty-flash')).toBeTruthy();
+        expect((document.querySelector('.board-rise') as HTMLElement).style.getPropertyValue('--rise')).toBe('2');
+        expect(screen.getByLabelText('Red lines under you').className).toContain('penalty-bump');
+        act(() => {
+            vi.advanceTimersByTime(PENALTY_EFFECT_MS);
+        });
+        expect(document.querySelector('.penalty-flash, .board-rise, .penalty-bump')).toBe(null);
     });
     it('drops locked cells after a clear, but not the new piece', () => {
         const board = createBoard();

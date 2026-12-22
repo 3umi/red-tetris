@@ -843,8 +843,49 @@ button, input {
     to { opacity: 0; }
 }
 
+/* Red lines: the board's edge flashes red, everything is pushed up by the new rows, and
+   the counter jumps. */
+.penalty-flash {
+    position: absolute;
+    inset: -6px;
+    z-index: 1;
+    pointer-events: none;
+    border: 6px solid var(--red);
+    box-shadow: 0 0 28px 6px color-mix(in srgb, var(--red) 70%, transparent), inset 0 0 36px 8px color-mix(in srgb, var(--red) 55%, transparent);
+    animation: penalty-flash 0.5s ease-out forwards;
+}
+
+.board-rise {
+    overflow: hidden;
+}
+
+.board-rise > .cell {
+    animation: cell-rise 0.32s cubic-bezier(0.25, 1.25, 0.5, 1);
+}
+
+.penalty-bump {
+    transform-origin: left bottom;
+    animation: penalty-bump 0.42s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes penalty-flash {
+    0% { opacity: 0; }
+    15% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes cell-rise {
+    from { transform: translateY(calc(var(--rise) * (var(--cell) + 1px))); }
+    to { transform: none; }
+}
+
+@keyframes penalty-bump {
+    0% { transform: scale(1.35); }
+    100% { transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .drop-trail, .lock-flash, .clear-flash { display: none; }
-    .board-shake, .cell-fall { animation: none; }
+    .board-shake, .cell-fall, .board-rise > .cell, .penalty-bump { animation: none; }
     .clear-stamp { animation: stamp-out 0.25s ease-in 0.85s forwards; }
 }

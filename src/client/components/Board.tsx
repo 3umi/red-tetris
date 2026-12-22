@@ -7,6 +7,8 @@ type Props = {
     piece?: Piece | null;
     // For each row, how many rows it just fell after a line clear, to animate the fall.
     falls?: number[];
+    // How many red lines just pushed everything up, to animate the rise.
+    rise?: number;
     children?: ReactNode;
 };
 
@@ -19,8 +21,13 @@ const withPiece = (board: BoardData, piece: Piece | null | undefined): BoardData
         }))
         : board;
 
-export const Board = ({ board, piece, falls, children }: Props) => (
-    <div className="board" role="grid" aria-label="Your board">
+export const Board = ({ board, piece, falls, rise = 0, children }: Props) => (
+    <div
+        className={rise > 0 ? 'board board-rise' : 'board'}
+        role="grid"
+        aria-label="Your board"
+        style={rise > 0 ? { '--rise': rise } as CSSProperties : undefined}
+    >
         {withPiece(board, piece).flatMap((row, y) => row.map((cell, x) => {
             // Only locked cells fall, never the new piece.
             const fall = board[y][x] !== EMPTY ? falls?.[y] ?? 0 : 0;

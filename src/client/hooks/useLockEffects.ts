@@ -5,9 +5,12 @@ import type { GameState } from '../game/engine';
 // How long a lock's marks stay on the board, and a multi-line clear's stamp over it.
 export const LOCK_EFFECT_MS = 460;
 export const STAMP_MS = 1100;
+// How long the board and the counter react to red lines coming in.
+export const PENALTY_EFFECT_MS = 520;
 
 export type ShownDrop = DropEffect & { id: number };
 export type ShownStamp = { id: number; lines: number };
+export type ShownPenalty = { id: number; lines: number };
 
 // Clears a shown effect after `ms`.
 const useFading = <T,>(ms: number): [T | null, (value: T) => void] => {
@@ -44,4 +47,21 @@ export const useLockEffects = (game: GameState): { drop: ShownDrop | null; stamp
     }, [game.board, game.piece, game.locks, showDrop, showStamp]);
 
     return { drop, stamp };
+};
+
+// Returns, for a short moment, how many red lines just came in. The id is the round's
+// red line total, so every new batch gets a new one.
+export const usePenaltyEffect = (penalty: number): ShownPenalty | null => {
+    const before = useRef(penalty);
+    const [shown, show] = useFading<ShownPenalty>(PENALTY_EFFECT_MS);
+
+    useEffect(() => {
+        const previous = before.current;
+        before.current = penalty;
+        if (penalty > previous) {
+            show({ id: penalty, lines: penalty - previous });
+        }
+    }, [penalty, show]);
+
+    return shown;
 };
