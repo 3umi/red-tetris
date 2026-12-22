@@ -25,7 +25,7 @@ export const OpponentList = ({ opponents, label = (o) => STATUS_LABEL[o.status] 
 );
 
 export const Game = ({ onLeave }: { onLeave: () => void }) => {
-    const { room, players, outOrder, opponents } = useAppSelector((state) => state.room);
+    const { room, players, roster, outOrder, opponents } = useAppSelector((state) => state.room);
     const game = useAppSelector((state) => state.game);
     const best = useAppSelector((state) => bestIn(state.scores.mine, state.game.mode));
     const playing = game.status === 'playing';
@@ -35,6 +35,9 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
     // Count from the room's current players: someone who lost and then left is in
     // outOrder but no longer in players.
     const stillPlaying = players.filter((name) => !outOrder.includes(name)).length;
+    // Red lines only come from opponents, so a solo round has no counter. Checked against
+    // who started the round, so it stays if opponents leave midway.
+    const hasOpponents = roster.length > 1;
 
     return (
         <div className="room">
@@ -42,9 +45,13 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
                 <div className="logo">Red Tetris</div>
                 <h1 className="display room-name-small">{room}</h1>
                 <div className="muted">{`${stillPlaying} of ${players.length} still playing`}</div>
-                <div className="display penalty-count" aria-label="Red lines under you">{game.penalty}</div>
-                <div className="penalty-label">Red lines under you</div>
-                {game.lastPenaltyFrom && <div className="muted">{`Last sent by ${game.lastPenaltyFrom}`}</div>}
+                {hasOpponents && (
+                    <>
+                        <div className="display penalty-count" aria-label="Red lines under you">{game.penalty}</div>
+                        <div className="penalty-label">Red lines under you</div>
+                        {game.lastPenaltyFrom && <div className="muted">{`Last sent by ${game.lastPenaltyFrom}`}</div>}
+                    </>
+                )}
                 <dl className="stats">
                     <div>
                         <dt>Score</dt>
