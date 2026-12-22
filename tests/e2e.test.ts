@@ -137,6 +137,9 @@ describe('end to end', () => {
         expect(bob.getState().game.lastPenaltyFrom).toBe('alice');
         expect(bob.getState().game.board[19].every((cell) => cell === 8)).toBe(true);
         await until(bob, (state) => state.room.opponents.alice.spectrum.some((height) => height > 0));
+        // Bob has not dropped anything: Alice sees the red line itself in his spectrum.
+        await until(alice, (state) => state.room.opponents.bob.spectrum.every((height) => height === 1));
+        expect(bob.getState().game.locks).toBe(0);
         expect(alice.getState().game.penalty).toBe(0);
     });
 

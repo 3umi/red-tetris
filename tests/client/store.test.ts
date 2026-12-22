@@ -172,6 +172,16 @@ describe('socket middleware', () => {
         expect(server.sent('boardChanged')).toEqual([{ spectrum: [0, 0, 0, 1, 1, 1, 1, 0, 0, 0] }]);
         expect(server.sent('linesCleared')).toEqual([]);
     });
+    it('reports the spectrum as soon as red lines arrive, before the next lock', () => {
+        const { store, server } = setup();
+        server.serverSends('gameStarted', { pieces: ['I', 'O', 'T', 'S', 'Z', 'J', 'L', 'I', 'O'] });
+        server.serverSends('penalty', { lines: 3, from: 'sara' });
+        expect(store.getState().game.locks).toBe(0);
+        expect(server.sent('boardChanged')).toEqual([{ spectrum: Array(10).fill(3) }]);
+        store.dispatch(movedLeft());
+        expect(server.sent('boardChanged')).toHaveLength(1);
+        expect(server.sent('linesCleared')).toEqual([]);
+    });
     it('sends linesCleared when a drop clears two lines', () => {
         const connections = fakeConnections();
         const board = createBoard();

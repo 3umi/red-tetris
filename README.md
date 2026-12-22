@@ -118,7 +118,7 @@ All messages go over socket.io. The types are in `src/client/store/protocol.ts`.
 | `joinRoom` | Client → Server | `{ room, player }` | Join or create a room. Refused while a round is running, or if the name is taken. |
 | `startGame` | Client → Server | `{ mode }` | The host starts a round, or the next one, in `classic`, `gravity` or `invisible` |
 | `requestPieces` | Client → Server | `{ from }` | Send the shared sequence from index `from`. The client asks when fewer than 7 pieces are queued. |
-| `boardChanged` | Client → Server | `{ spectrum }` | A piece locked; pass the column heights on to the opponents |
+| `boardChanged` | Client → Server | `{ spectrum }` | A piece locked or red lines arrived; pass the column heights on to the opponents |
 | `linesCleared` | Client → Server | `{ count }` | Send `count - 1` red lines to each opponent still playing |
 | `lost` | Client → Server | – | The player topped out |
 | `roomUpdate` | Server → room | `{ host, players }` | Someone joined or left, or the host changed |
