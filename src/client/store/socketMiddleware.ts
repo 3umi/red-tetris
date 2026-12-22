@@ -74,11 +74,13 @@ export const createSocketMiddleware = (connect: () => GameSocket): Middleware<ob
 
     // Tell the server what changed on our own board after an action.
     const report = (before: GameState, after: GameState, socket: GameSocket) => {
-        if (after.locks > before.locks) {
+        const locked = after.locks > before.locks;
+        // Red lines raise the columns too, so opponents see them without waiting for a lock.
+        if (locked || after.penalty > before.penalty) {
             socket.emit('boardChanged', { spectrum: getSpectrum(after.board) });
-            if (after.cleared > 1) {
-                socket.emit('linesCleared', { count: after.cleared });
-            }
+        }
+        if (locked && after.cleared > 1) {
+            socket.emit('linesCleared', { count: after.cleared });
         }
         if (after.status === 'lost' && before.status !== 'lost') {
             socket.emit('lost');
