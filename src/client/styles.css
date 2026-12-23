@@ -1041,6 +1041,15 @@ button, input {
     to { transform: translateY(calc(100vh + 100px)) rotate(var(--turn)); }
 }
 
+/* Out: the stack drains to grey, row by row from the top. */
+.board-drained > .cell:not(.cell-0) {
+    animation: drain 0.35s ease-in calc(var(--drain, 0) * 55ms) forwards;
+}
+
+@keyframes drain {
+    to { background: var(--out); box-shadow: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .drop-trail, .lock-flash, .clear-flash { display: none; }
     .board-shake, .cell-fall, .board-rise > .cell, .penalty-bump { animation: none; }
@@ -1050,6 +1059,7 @@ button, input {
     .countdown { animation: none; }
     .win-stamp { animation: none; }
     .confetti { display: none; }
+    .board-drained > .cell:not(.cell-0) { animation-duration: 0.01s; animation-delay: 0s; }
     .countdown-go { animation: fade-out 0.2s ease-in 0.4s forwards; }
     .clear-stamp { animation: stamp-out 0.25s ease-in 0.85s forwards; }
 }

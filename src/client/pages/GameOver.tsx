@@ -63,7 +63,7 @@ export const GameOver = () => {
             <section className="centre">
                 <div className="centre-status" />
                 <div className="board-stage">
-                    <Board board={game.board} />
+                    <Board board={game.board} drained={!won} />
                     {won && <WinStamp players={total} score={game.score} />}
                 </div>
             </section>

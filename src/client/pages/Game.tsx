@@ -113,7 +113,7 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
                 <div className={stage}>
                     {/* A new key restarts the effects for each lock. */}
                     <div key={drop ? `lock-${drop.id}` : 'still'} className={hardDrop ? shake : undefined}>
-                        <Board board={shown} piece={counting ? null : game.piece} ghost={ghost} falls={drop?.falls} rise={redLines?.lines}>
+                        <Board board={shown} piece={counting ? null : game.piece} ghost={ghost} drained={game.status === 'lost'} falls={drop?.falls} rise={redLines?.lines}>
                             {/* Invisible mode hides where pieces lock, so no flash there. A cleared
                                 line moves the cells, so no flash either. */}
                             {drop && <DropMarks drop={drop} flash={drop.cleared.length === 0 && game.mode !== 'invisible'} />}

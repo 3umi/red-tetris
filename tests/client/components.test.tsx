@@ -192,6 +192,7 @@ describe('room', () => {
         expect(screen.getByText('YOU WIN')).toBeTruthy();
         expect(screen.getByText('1st of 2 · 0 points')).toBeTruthy();
         expect(document.querySelectorAll('.confetti-piece')).toHaveLength(CONFETTI_COUNT);
+        expect(document.querySelector('.board-drained')).toBe(null);
         fireEvent.click(screen.getByRole('button', { name: 'Restart game' }));
         expect(server.sent('startGame')).toEqual([{ mode: 'classic' }]);
         act(() => server.serverSends('gameStarted', { pieces: ['O'] }));
@@ -206,6 +207,7 @@ describe('room', () => {
         expect(screen.getByText('Joined')).toBeTruthy();
         expect(screen.queryByText('YOU WIN')).toBe(null);
         expect(document.querySelector('.confetti')).toBe(null);
+        expect(document.querySelector('.board-drained')).toBeTruthy();
     });
     it('keeps the still-playing count right when a player who lost leaves', () => {
         const app = renderApp('/pelicans/oumaima');
@@ -499,6 +501,17 @@ describe('drawing', () => {
         const { container } = render(<NextPiece type="T" />);
         expect(container.querySelectorAll('span')).toHaveLength(6);
         expect(container.querySelectorAll('.cell-3')).toHaveLength(4);
+    });
+    it('drains the stack row by row from its top when out', () => {
+        const board = createBoard();
+        board[17][0] = 3;
+        board[19][5] = 8;
+        const { container } = render(<Board board={board} drained />);
+        const cells = [...container.querySelectorAll('.board > .cell')] as HTMLElement[];
+        expect(container.querySelector('.board-drained')).toBeTruthy();
+        expect(cells[17 * 10].style.getPropertyValue('--drain')).toBe('0');
+        expect(cells[19 * 10 + 5].style.getPropertyValue('--drain')).toBe('2');
+        expect(cells[0].style.getPropertyValue('--drain')).toBe('');
     });
     it('stamps the word and the points for a multi-line clear', () => {
         render(<ClearStamp lines={4} />);

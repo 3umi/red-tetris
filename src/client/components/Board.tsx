@@ -11,6 +11,8 @@ type Props = {
     rise?: number;
     // Where the falling piece would land, drawn faintly on the empty cells under it.
     ghost?: Piece | null;
+    // The player is out: the stack drains to grey, row by row from its top.
+    drained?: boolean;
     children?: ReactNode;
 };
 
@@ -29,26 +31,38 @@ const covers = (piece: Piece | null | undefined, x: number, y: number): boolean 
 const cellClass = (cell: number, ghost: number | null, fall: number): string =>
     ['cell', `cell-${cell}`, ghost !== null && `cell-ghost ghost-${ghost}`, fall > 0 && 'cell-fall'].filter(Boolean).join(' ');
 
-export const Board = ({ board, piece, falls, rise = 0, ghost, children }: Props) => (
-    <div
-        className={rise > 0 ? 'board board-rise' : 'board'}
-        role="grid"
-        aria-label="Your board"
-        style={rise > 0 ? { '--rise': rise } as CSSProperties : undefined}
-    >
-        {withPiece(board, piece).flatMap((row, y) => row.map((cell, x) => {
-            // Only locked cells fall, never the new piece.
-            const fall = board[y][x] !== EMPTY ? falls?.[y] ?? 0 : 0;
-            const shadow = ghost && cell === EMPTY && covers(ghost, x, y) ? CELL[ghost.type] : null;
-            return (
-                <div
-                    key={`${x}-${y}`}
-                    className={cellClass(cell, shadow, fall)}
-                    data-cell={cell}
-                    style={fall > 0 ? { '--fall': fall } as CSSProperties : undefined}
-                />
-            );
-        }))}
-        {children}
-    </div>
-);
+const cellStyle = (fall: number, drain: number | null): CSSProperties | undefined => {
+    if (fall > 0) {
+        return { '--fall': fall } as CSSProperties;
+    }
+    return drain !== null ? { '--drain': drain } as CSSProperties : undefined;
+};
+
+export const Board = ({ board, piece, falls, rise = 0, ghost, drained = false, children }: Props) => {
+    const top = board.findIndex((row) => row.some((cell) => cell !== EMPTY));
+    const classes = ['board', rise > 0 && 'board-rise', drained && 'board-drained'].filter(Boolean).join(' ');
+    return (
+        <div
+            className={classes}
+            role="grid"
+            aria-label="Your board"
+            style={rise > 0 ? { '--rise': rise } as CSSProperties : undefined}
+        >
+            {withPiece(board, piece).flatMap((row, y) => row.map((cell, x) => {
+                // Only locked cells fall, never the new piece.
+                const fall = board[y][x] !== EMPTY ? falls?.[y] ?? 0 : 0;
+                const shadow = ghost && cell === EMPTY && covers(ghost, x, y) ? CELL[ghost.type] : null;
+                const drain = drained && cell !== EMPTY ? y - top : null;
+                return (
+                    <div
+                        key={`${x}-${y}`}
+                        className={cellClass(cell, shadow, fall)}
+                        data-cell={cell}
+                        style={cellStyle(fall, drain)}
+                    />
+                );
+            }))}
+            {children}
+        </div>
+    );
+};
