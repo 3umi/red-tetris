@@ -11,13 +11,18 @@ import type { Opponent } from '../store/roomSlice';
 
 const STATUS_LABEL = { playing: 'Playing', out: 'Out', winner: 'Winner' } as const;
 
-export const OpponentList = ({ opponents, label = (o) => STATUS_LABEL[o.status] }: {
+const opponentClass = (opponent: Opponent, hitBy: string | null) =>
+    ['opponent', opponent.status === 'out' && 'opponent-out', opponent.name === hitBy && 'opponent-hit'].filter(Boolean).join(' ');
+
+export const OpponentList = ({ opponents, label = (o) => STATUS_LABEL[o.status], hitBy = null }: {
     opponents: Opponent[];
     label?: (opponent: Opponent) => string;
+    // The opponent who just sent us red lines, flashed for a moment.
+    hitBy?: string | null;
 }) => (
     <div className="opponents">
         {opponents.map((opponent) => (
-            <div key={opponent.name} className={opponent.status === 'out' ? 'opponent opponent-out' : 'opponent'}>
+            <div key={opponent.name} className={opponentClass(opponent, hitBy)}>
                 <div className="opponent-head">
                     <span className="display opponent-name">{opponent.name}</span>
                     <span className="opponent-status">{label(opponent)}</span>
@@ -106,7 +111,7 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
                 </div>
             </section>
             <section className="side side-right">
-                <OpponentList opponents={Object.values(opponents)} />
+                <OpponentList opponents={Object.values(opponents)} hitBy={redLines ? game.lastPenaltyFrom : null} />
             </section>
         </div>
     );

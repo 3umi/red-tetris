@@ -408,7 +408,8 @@ describe('drawing', () => {
             scoreBook: createScoreBook(null),
             preloadedState: {
                 game: startGame(['O', 'T']),
-                room: { ...initialRoom, room: 'pelicans', me: 'oumaima', players: ['oumaima', 'adam'], roster: ['oumaima', 'adam'], phase: 'playing' },
+                room: { ...initialRoom, room: 'pelicans', me: 'oumaima', players: ['oumaima', 'adam'], roster: ['oumaima', 'adam'], phase: 'playing',
+                    opponents: { adam: { name: 'adam', status: 'playing', spectrum: Array(10).fill(0) } } },
             },
         });
         render(<Provider store={store}><Game onLeave={() => {}} /></Provider>);
@@ -418,10 +419,11 @@ describe('drawing', () => {
         expect(document.querySelector('.penalty-flash')).toBeTruthy();
         expect((document.querySelector('.board-rise') as HTMLElement).style.getPropertyValue('--rise')).toBe('2');
         expect(screen.getByLabelText('Red lines under you').className).toContain('penalty-bump');
+        expect(document.querySelector('.opponent-hit')?.textContent).toContain('adam');
         act(() => {
             vi.advanceTimersByTime(PENALTY_EFFECT_MS);
         });
-        expect(document.querySelector('.penalty-flash, .board-rise, .penalty-bump')).toBe(null);
+        expect(document.querySelector('.penalty-flash, .board-rise, .penalty-bump, .opponent-hit')).toBe(null);
     });
     it('drops locked cells after a clear, but not the new piece', () => {
         const board = createBoard();

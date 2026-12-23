@@ -540,6 +540,7 @@ button, input {
 .spectrum span {
     flex: 1;
     background: currentColor;
+    transition: height 0.2s ease-out;
 }
 
 /* Score and lines, under the red lines */
@@ -884,8 +885,18 @@ button, input {
     100% { transform: none; }
 }
 
+/* The opponent who sent the red lines flashes red. */
+.opponent-hit .opponent-name, .opponent-hit .spectrum {
+    animation: opponent-hit 0.5s ease-out;
+}
+
+@keyframes opponent-hit {
+    0%, 30% { color: var(--red); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .drop-trail, .lock-flash, .clear-flash { display: none; }
     .board-shake, .cell-fall, .board-rise > .cell, .penalty-bump { animation: none; }
+    .spectrum span { transition: none; }
     .clear-stamp { animation: stamp-out 0.25s ease-in 0.85s forwards; }
 }
