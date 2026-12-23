@@ -9,6 +9,8 @@ type Props = {
     falls?: number[];
     // How many red lines just pushed everything up, to animate the rise.
     rise?: number;
+    // Where the falling piece would land, drawn faintly on the empty cells under it.
+    ghost?: Piece | null;
     children?: ReactNode;
 };
 
@@ -21,7 +23,13 @@ const withPiece = (board: BoardData, piece: Piece | null | undefined): BoardData
         }))
         : board;
 
-export const Board = ({ board, piece, falls, rise = 0, children }: Props) => (
+const covers = (piece: Piece | null | undefined, x: number, y: number): boolean =>
+    !!piece && !!piece.shape[y - piece.y]?.[x - piece.x];
+
+const cellClass = (cell: number, ghost: number | null, fall: number): string =>
+    ['cell', `cell-${cell}`, ghost !== null && `cell-ghost ghost-${ghost}`, fall > 0 && 'cell-fall'].filter(Boolean).join(' ');
+
+export const Board = ({ board, piece, falls, rise = 0, ghost, children }: Props) => (
     <div
         className={rise > 0 ? 'board board-rise' : 'board'}
         role="grid"
@@ -31,9 +39,15 @@ export const Board = ({ board, piece, falls, rise = 0, children }: Props) => (
         {withPiece(board, piece).flatMap((row, y) => row.map((cell, x) => {
             // Only locked cells fall, never the new piece.
             const fall = board[y][x] !== EMPTY ? falls?.[y] ?? 0 : 0;
-            return fall > 0
-                ? <div key={`${x}-${y}`} className={`cell cell-${cell} cell-fall`} data-cell={cell} style={{ '--fall': fall } as CSSProperties} />
-                : <div key={`${x}-${y}`} className={`cell cell-${cell}`} data-cell={cell} />;
+            const shadow = ghost && cell === EMPTY && covers(ghost, x, y) ? CELL[ghost.type] : null;
+            return (
+                <div
+                    key={`${x}-${y}`}
+                    className={cellClass(cell, shadow, fall)}
+                    data-cell={cell}
+                    style={fall > 0 ? { '--fall': fall } as CSSProperties : undefined}
+                />
+            );
         }))}
         {children}
     </div>

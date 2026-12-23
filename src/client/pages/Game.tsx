@@ -7,6 +7,7 @@ import { useAppSelector, useControls, useGravity } from '../hooks/hooks';
 import { useLockEffects, usePenaltyEffect } from '../hooks/useLockEffects';
 import { HEAVY_DROP_ROWS, dangerLevel } from '../game/effects';
 import { fallInterval, speedLevel, visibleBoard } from '../game/engine';
+import { hardDrop as landing } from '../../shared/moves';
 import type { Opponent } from '../store/roomSlice';
 
 const STATUS_LABEL = { playing: 'Playing', out: 'Out', winner: 'Winner' } as const;
@@ -45,6 +46,8 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
     // Only from what the player can see, so invisible mode gives nothing away.
     const shown = visibleBoard(game);
     const danger = playing ? dangerLevel(shown) : 0;
+    // Invisible mode hides the stack, and a ghost resting on it would show it.
+    const ghost = game.piece && game.mode !== 'invisible' ? landing(game.board, game.piece) : null;
     const stage = ['board-stage', danger > 0 && 'board-danger', danger > 1 && 'board-critical'].filter(Boolean).join(' ');
     const hardDrop = drop !== null && drop.trails.length > 0;
     const shake = drop !== null && drop.rows >= HEAVY_DROP_ROWS ? 'board-shake board-shake-heavy' : 'board-shake';
@@ -104,7 +107,7 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
                 <div className={stage}>
                     {/* A new key restarts the effects for each lock. */}
                     <div key={drop ? `lock-${drop.id}` : 'still'} className={hardDrop ? shake : undefined}>
-                        <Board board={shown} piece={game.piece} falls={drop?.falls} rise={redLines?.lines}>
+                        <Board board={shown} piece={game.piece} ghost={ghost} falls={drop?.falls} rise={redLines?.lines}>
                             {/* Invisible mode hides where pieces lock, so no flash there. A cleared
                                 line moves the cells, so no flash either. */}
                             {drop && <DropMarks drop={drop} flash={drop.cleared.length === 0 && game.mode !== 'invisible'} />}

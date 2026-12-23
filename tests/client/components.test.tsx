@@ -110,6 +110,8 @@ describe('room', () => {
         const drawn = () => screen.getByRole('grid', { name: 'Your board' })
             .querySelectorAll('[data-cell]:not([data-cell="0"])').length;
         expect(drawn()).toBe(4);
+        // A ghost would rest on the hidden stack and give it away.
+        expect(document.querySelectorAll('.cell-ghost')).toHaveLength(0);
         key(' ');
         expect(store.getState().game.locks).toBe(1);
         // The O streaks down its 2 columns, but doesn't flash where it locked.
@@ -436,6 +438,16 @@ describe('drawing', () => {
         const falling = container.querySelectorAll('.cell-fall');
         expect(falling).toHaveLength(2);
         expect((falling[0] as HTMLElement).style.getPropertyValue('--fall')).toBe('2');
+    });
+    it('shows where the piece will land, but only on empty cells', () => {
+        const board = createBoard();
+        board[19][4] = 3;
+        const piece = { type: 'O' as const, shape: [[1, 1], [1, 1]], rotation: 0 as const, x: 4, y: 0 };
+        const ghost = { ...piece, y: 17 };
+        const { container } = render(<Board board={board} piece={piece} ghost={ghost} />);
+        const shadows = [...container.querySelectorAll('.cell-ghost')] as HTMLElement[];
+        expect(shadows).toHaveLength(4);
+        expect(shadows.every((cell) => cell.dataset.cell === '0' && cell.classList.contains('ghost-2'))).toBe(true);
     });
     it('stamps the word and the points for a multi-line clear', () => {
         render(<ClearStamp lines={4} />);
