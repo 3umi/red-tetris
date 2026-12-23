@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { dropEffect } from '../../src/client/game/effects';
+import { dangerLevel, dropEffect } from '../../src/client/game/effects';
 import { drop, startGame } from '../../src/client/game/engine';
 import { LOCK_EFFECT_MS, STAMP_MS, useLockEffects } from '../../src/client/hooks/useLockEffects';
 import { createBoard, penaltyRow } from '../../src/shared/board';
@@ -83,5 +83,18 @@ describe('useLockEffects', () => {
         rerender({ game: drop(before) });
         expect(result.current.drop?.cleared).toEqual([19]);
         expect(result.current.stamp).toBe(null);
+    });
+});
+
+describe('dangerLevel', () => {
+    it('warns from 6 rows left and more loudly from 3', () => {
+        const board = createBoard();
+        expect(dangerLevel(board)).toBe(0);
+        board[7][4] = 3;
+        expect(dangerLevel(board)).toBe(0);
+        board[6][4] = 3;
+        expect(dangerLevel(board)).toBe(1);
+        board[3][9] = 8;
+        expect(dangerLevel(board)).toBe(2);
     });
 });

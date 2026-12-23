@@ -894,9 +894,31 @@ button, input {
     0%, 30% { color: var(--red); }
 }
 
+/* The stack is near the top: the board's edge pulses red, faster when it is about to top out. */
+.board-danger::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    pointer-events: none;
+    border: 4px solid var(--red);
+    box-shadow: 0 0 22px 4px color-mix(in srgb, var(--red) 55%, transparent), inset 0 0 30px 6px color-mix(in srgb, var(--red) 40%, transparent);
+    animation: danger-pulse 1.1s ease-in-out infinite alternate;
+}
+
+.board-critical::after {
+    border-width: 6px;
+    animation-duration: 0.45s;
+}
+
+@keyframes danger-pulse {
+    from { opacity: 0.2; }
+    to { opacity: 0.9; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .drop-trail, .lock-flash, .clear-flash { display: none; }
     .board-shake, .cell-fall, .board-rise > .cell, .penalty-bump { animation: none; }
     .spectrum span { transition: none; }
+    .board-danger::after { animation: none; opacity: 0.6; }
     .clear-stamp { animation: stamp-out 0.25s ease-in 0.85s forwards; }
 }

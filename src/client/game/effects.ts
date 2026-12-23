@@ -1,4 +1,4 @@
-import { EMPTY, PENALTY, lockPiece, type Board } from '../../shared/board';
+import { BOARD_HEIGHT, EMPTY, PENALTY, getSpectrum, lockPiece, type Board } from '../../shared/board';
 import { hardDrop } from '../../shared/moves';
 import { CELL, type Piece } from '../../shared/pieces';
 
@@ -63,4 +63,14 @@ export const dropEffect = (board: Board, piece: Piece): DropEffect => {
     filledCells(piece).forEach(({ x, y }) => tops.set(x, Math.min(y, tops.get(x) ?? y)));
     const trails = [...tops].map(([x, top]) => ({ x, from: Math.max(0, top), to: top + rows - 1 }));
     return { ...base, trails };
+};
+
+// How close the stack is to the top: 0 is safe, 1 is danger, 2 is about to top out.
+export type DangerLevel = 0 | 1 | 2;
+export const DANGER_ROWS_LEFT = 6;
+export const CRITICAL_ROWS_LEFT = 3;
+
+export const dangerLevel = (board: Board): DangerLevel => {
+    const left = BOARD_HEIGHT - Math.max(...getSpectrum(board));
+    return left <= CRITICAL_ROWS_LEFT ? 2 : left <= DANGER_ROWS_LEFT ? 1 : 0;
 };

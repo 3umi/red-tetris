@@ -5,7 +5,7 @@ import { Spectrum } from '../components/Spectrum';
 import { bestIn, formatScore } from '../scores/format';
 import { useAppSelector, useControls, useGravity } from '../hooks/hooks';
 import { useLockEffects, usePenaltyEffect } from '../hooks/useLockEffects';
-import { HEAVY_DROP_ROWS } from '../game/effects';
+import { HEAVY_DROP_ROWS, dangerLevel } from '../game/effects';
 import { fallInterval, speedLevel, visibleBoard } from '../game/engine';
 import type { Opponent } from '../store/roomSlice';
 
@@ -42,6 +42,10 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
     useControls(playing);
     const { drop, stamp } = useLockEffects(game);
     const redLines = usePenaltyEffect(game.penalty);
+    // Only from what the player can see, so invisible mode gives nothing away.
+    const shown = visibleBoard(game);
+    const danger = playing ? dangerLevel(shown) : 0;
+    const stage = ['board-stage', danger > 0 && 'board-danger', danger > 1 && 'board-critical'].filter(Boolean).join(' ');
     const hardDrop = drop !== null && drop.trails.length > 0;
     const shake = drop !== null && drop.rows >= HEAVY_DROP_ROWS ? 'board-shake board-shake-heavy' : 'board-shake';
 
@@ -97,10 +101,10 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
             </section>
             <section className="centre">
                 <div className="centre-status">{game.status === 'lost' ? 'You are out' : ''}</div>
-                <div className="board-stage">
+                <div className={stage}>
                     {/* A new key restarts the effects for each lock. */}
                     <div key={drop ? `lock-${drop.id}` : 'still'} className={hardDrop ? shake : undefined}>
-                        <Board board={visibleBoard(game)} piece={game.piece} falls={drop?.falls} rise={redLines?.lines}>
+                        <Board board={shown} piece={game.piece} falls={drop?.falls} rise={redLines?.lines}>
                             {/* Invisible mode hides where pieces lock, so no flash there. A cleared
                                 line moves the cells, so no flash either. */}
                             {drop && <DropMarks drop={drop} flash={drop.cleared.length === 0 && game.mode !== 'invisible'} />}
