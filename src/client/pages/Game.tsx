@@ -2,7 +2,7 @@ import { Board } from '../components/Board';
 import { Spectrum } from '../components/Spectrum';
 import { bestIn, formatScore } from '../scores/format';
 import { useAppSelector, useControls, useGravity } from '../hooks/hooks';
-import { fallInterval, visibleBoard } from '../game/engine';
+import { fallInterval, speedLevel, visibleBoard } from '../game/engine';
 import type { Opponent } from '../store/roomSlice';
 
 const STATUS_LABEL = { playing: 'Playing', out: 'Out', winner: 'Winner' } as const;
@@ -65,6 +65,12 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
                         <dt>Mode</dt>
                         <dd className="display stat-mode" aria-label="Mode">{game.mode}</dd>
                     </div>
+                    {game.mode === 'gravity' && (
+                        <div>
+                            <dt>Speed</dt>
+                            <dd className="display" aria-label="Speed">{speedLevel(game)}</dd>
+                        </div>
+                    )}
                 </dl>
                 {best !== null && <div className="muted">{`Your best ${formatScore(best)}`}</div>}
                 <div className="spacer" />

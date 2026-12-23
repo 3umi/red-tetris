@@ -546,7 +546,8 @@ button, input {
 
 .stats {
     display: flex;
-    gap: 40px;
+    flex-wrap: wrap;
+    gap: 14px 40px;
     margin-top: 28px;
     padding-top: 14px;
     border-top: 2px solid var(--ink);

@@ -98,10 +98,12 @@ describe('room', () => {
         expect(server.sent('startGame')).toEqual([{ mode: 'gravity' }]);
         act(() => server.serverSends('gameStarted', { pieces: ['T', 'O'], mode: 'gravity' }));
         expect(screen.getByLabelText('Mode').textContent).toBe('gravity');
+        expect(screen.getByLabelText('Speed').textContent).toBe('1');
     });
     it('hides landed pieces in invisible mode, but not the falling one or red lines', () => {
         const { store, server } = joinAsHost();
         act(() => server.serverSends('gameStarted', { pieces: ['O', 'T', 'I'], mode: 'invisible' }));
+        expect(screen.queryByLabelText('Speed')).toBe(null);
         const drawn = () => screen.getByRole('grid', { name: 'Your board' })
             .querySelectorAll('[data-cell]:not([data-cell="0"])').length;
         expect(drawn()).toBe(4);

@@ -8,8 +8,8 @@ import type { Piece, PieceType } from '../../shared/pieces';
 
 export type Status = 'idle' | 'playing' | 'lost';
 export const FALL_INTERVAL_MS = 800;
-export const LINES_PER_LEVEL = 4;
-export const FALL_STEP_MS = 100;
+// Gravity mode: every line cleared makes pieces fall this much faster, down to the floor.
+export const FALL_STEP_MS = 50;
 export const MIN_FALL_MS = 100;
 
 export type GameState = {
@@ -136,13 +136,12 @@ export const receivePenalty = (state: GameState, lines: number, from: string): G
     return { ...penalised, piece };
 };
 
-export const fallInterval = (state: GameState): number => {
-    if (state.mode !== 'gravity') {
-        return FALL_INTERVAL_MS;
-    }
-    const level = Math.floor(state.lines / LINES_PER_LEVEL)
-    return Math.max(MIN_FALL_MS, FALL_INTERVAL_MS - level * FALL_STEP_MS)
-}
+export const fallInterval = (state: GameState): number =>
+    state.mode === 'gravity' ? Math.max(MIN_FALL_MS, FALL_INTERVAL_MS - state.lines * FALL_STEP_MS) : FALL_INTERVAL_MS;
+
+// The gravity mode speed shown to the player: 1 at the start, one more per step faster.
+export const speedLevel = (state: GameState): number =>
+    1 + (FALL_INTERVAL_MS - fallInterval(state)) / FALL_STEP_MS;
 
 export const visibleBoard = (state: GameState): Board => {
     if (state.mode !== 'invisible') {
