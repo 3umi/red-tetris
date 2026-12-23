@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     initialGame, startGame, receivePieces, tick, drop, shift, rotate, receivePenalty, softDrop, type GameState,
-    fallInterval, FALL_INTERVAL_MS, FALL_STEP_MS, LINES_PER_LEVEL, MIN_FALL_MS, visibleBoard,
+    fallInterval, FALL_INTERVAL_MS, FALL_STEP_MS, MIN_FALL_MS, speedLevel, visibleBoard,
 } from '../../src/client/game/engine';
 import type { GameMode } from '../../src/shared/modes';
 import { createBoard, fullRow, penaltyRow, BOARD_HEIGHT } from '../../src/shared/board';
@@ -215,14 +215,19 @@ describe('fallInterval', () => {
         expect(fallInterval(after('classic', 40))).toBe(FALL_INTERVAL_MS);
         expect(fallInterval(after('invisible', 40))).toBe(FALL_INTERVAL_MS);
     });
-    it('falls one step faster every LINES_PER_LEVEL lines in gravity mode', () => {
+    it('falls a step faster for every line cleared in gravity mode', () => {
         expect(fallInterval(after('gravity', 0))).toBe(FALL_INTERVAL_MS);
-        expect(fallInterval(after('gravity', LINES_PER_LEVEL - 1))).toBe(FALL_INTERVAL_MS);
-        expect(fallInterval(after('gravity', LINES_PER_LEVEL))).toBe(FALL_INTERVAL_MS - FALL_STEP_MS);
-        expect(fallInterval(after('gravity', LINES_PER_LEVEL * 2 + 1))).toBe(FALL_INTERVAL_MS - 2 * FALL_STEP_MS);
+        expect(fallInterval(after('gravity', 1))).toBe(FALL_INTERVAL_MS - FALL_STEP_MS);
+        expect(fallInterval(after('gravity', 6))).toBe(FALL_INTERVAL_MS - 6 * FALL_STEP_MS);
     });
     it('never falls faster than MIN_FALL_MS', () => {
+        expect(fallInterval(after('gravity', 14))).toBe(MIN_FALL_MS);
         expect(fallInterval(after('gravity', 1000))).toBe(MIN_FALL_MS);
+    });
+    it('shows the speed from 1, up to 15 at the fastest', () => {
+        expect(speedLevel(after('gravity', 0))).toBe(1);
+        expect(speedLevel(after('gravity', 3))).toBe(4);
+        expect(speedLevel(after('gravity', 1000))).toBe(15);
     });
 });
 
