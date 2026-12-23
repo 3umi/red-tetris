@@ -14,6 +14,7 @@ import { PixelArt } from '../../src/client/components/PixelArt';
 import { Spectrum } from '../../src/client/components/Spectrum';
 import { Board } from '../../src/client/components/Board';
 import { ClearStamp } from '../../src/client/components/ClearStamp';
+import { NextPiece } from '../../src/client/components/NextPiece';
 import { useGravity } from '../../src/client/hooks/hooks';
 import { penaltyReceived, started } from '../../src/client/store/gameSlice';
 import { createBoard } from '../../src/shared/board';
@@ -112,8 +113,10 @@ describe('room', () => {
         expect(drawn()).toBe(4);
         // A ghost would rest on the hidden stack and give it away.
         expect(document.querySelectorAll('.cell-ghost')).toHaveLength(0);
+        expect(screen.getByLabelText('Next piece T')).toBeTruthy();
         key(' ');
         expect(store.getState().game.locks).toBe(1);
+        expect(screen.getByLabelText('Next piece I')).toBeTruthy();
         // The O streaks down its 2 columns, but doesn't flash where it locked.
         expect(document.querySelectorAll('.drop-trail')).toHaveLength(2);
         expect(document.querySelectorAll('.lock-flash')).toHaveLength(0);
@@ -448,6 +451,11 @@ describe('drawing', () => {
         const shadows = [...container.querySelectorAll('.cell-ghost')] as HTMLElement[];
         expect(shadows).toHaveLength(4);
         expect(shadows.every((cell) => cell.dataset.cell === '0' && cell.classList.contains('ghost-2'))).toBe(true);
+    });
+    it('previews the next piece without its empty rows', () => {
+        const { container } = render(<NextPiece type="T" />);
+        expect(container.querySelectorAll('span')).toHaveLength(6);
+        expect(container.querySelectorAll('.cell-3')).toHaveLength(4);
     });
     it('stamps the word and the points for a multi-line clear', () => {
         render(<ClearStamp lines={4} />);

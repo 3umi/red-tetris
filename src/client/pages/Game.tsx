@@ -1,6 +1,7 @@
 import { Board } from '../components/Board';
 import { ClearStamp } from '../components/ClearStamp';
 import { DropMarks } from '../components/DropMarks';
+import { NextPiece } from '../components/NextPiece';
 import { Spectrum } from '../components/Spectrum';
 import { bestIn, formatScore } from '../scores/format';
 import { useAppSelector, useControls, useGravity } from '../hooks/hooks';
@@ -118,6 +119,13 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
                 </div>
             </section>
             <section className="side side-right">
+                {playing && game.queue.length > 0 && (
+                    <div className="next">
+                        <div className="next-label">Next</div>
+                        {/* A new key pops the preview in for each new piece. */}
+                        <NextPiece key={game.locks} type={game.queue[0]} />
+                    </div>
+                )}
                 <OpponentList opponents={Object.values(opponents)} hitBy={redLines ? game.lastPenaltyFrom : null} />
             </section>
         </div>

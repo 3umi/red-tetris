@@ -713,6 +713,38 @@ button, input {
     }
 }
 
+/* ---------- Next piece ---------- */
+
+.next {
+    --next-cell: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 34px;
+    padding: 14px 18px;
+    min-height: calc(var(--next-cell) * 2 + 29px);
+    box-sizing: border-box;
+    background: var(--panel);
+    color: var(--cream);
+}
+
+.next-label {
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.next-piece {
+    display: grid;
+    grid-auto-rows: var(--next-cell);
+    gap: 1px;
+    animation: next-in 0.25s cubic-bezier(0.2, 1.5, 0.5, 1);
+}
+
+@keyframes next-in {
+    from { transform: translateY(-10px) scale(0.85); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
 /* ---------- Effects ---------- */
 
 /* Where the falling piece will land: a faint outline in its colour. */
@@ -934,5 +966,6 @@ button, input {
     .board-shake, .cell-fall, .board-rise > .cell, .penalty-bump { animation: none; }
     .spectrum span { transition: none; }
     .board-danger::after { animation: none; opacity: 0.6; }
+    .next-piece { animation: none; }
     .clear-stamp { animation: stamp-out 0.25s ease-in 0.85s forwards; }
 }
