@@ -16,6 +16,7 @@ import { Spectrum } from '../../src/client/components/Spectrum';
 import { Board } from '../../src/client/components/Board';
 import { ClearStamp } from '../../src/client/components/ClearStamp';
 import { NextPiece } from '../../src/client/components/NextPiece';
+import { CONFETTI_COUNT } from '../../src/client/components/Confetti';
 import { useGravity } from '../../src/client/hooks/hooks';
 import { penaltyReceived, started } from '../../src/client/store/gameSlice';
 import { createBoard } from '../../src/shared/board';
@@ -188,6 +189,9 @@ describe('room', () => {
         expect(screen.getByRole('heading', { name: 'You win' })).toBeTruthy();
         expect(screen.getByText('You finished 1st of 2')).toBeTruthy();
         expect(screen.getByText('2nd')).toBeTruthy();
+        expect(screen.getByText('YOU WIN')).toBeTruthy();
+        expect(screen.getByText('1st of 2 · 0 points')).toBeTruthy();
+        expect(document.querySelectorAll('.confetti-piece')).toHaveLength(CONFETTI_COUNT);
         fireEvent.click(screen.getByRole('button', { name: 'Restart game' }));
         expect(server.sent('startGame')).toEqual([{ mode: 'classic' }]);
         act(() => server.serverSends('gameStarted', { pieces: ['O'] }));
@@ -200,6 +204,8 @@ describe('room', () => {
         act(() => server.serverSends('roomUpdate', { host: 'oumaima', players: ['oumaima', 'sara', 'yasmine'] }));
         expect(screen.getByText('You finished 2nd of 2')).toBeTruthy();
         expect(screen.getByText('Joined')).toBeTruthy();
+        expect(screen.queryByText('YOU WIN')).toBe(null);
+        expect(document.querySelector('.confetti')).toBe(null);
     });
     it('keeps the still-playing count right when a player who lost leaves', () => {
         const app = renderApp('/pelicans/oumaima');

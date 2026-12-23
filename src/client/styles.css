@@ -988,6 +988,59 @@ button, input {
     to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 }
 
+/* The winner's stamp and the confetti on the game-over screen. */
+.win-stamp {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    z-index: 2;
+    padding: 10px 20px 14px;
+    background: var(--cream);
+    border: 6px solid var(--red);
+    color: var(--red);
+    text-align: center;
+    white-space: nowrap;
+    transform: translate(-50%, -50%) rotate(-8deg);
+    animation: stamp-in 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 0.15s both;
+}
+
+.win-stamp-word {
+    font-size: calc(var(--cell) * 2.6);
+    font-weight: 800;
+    line-height: 0.9;
+}
+
+.win-stamp-detail {
+    margin-top: 6px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.confetti-piece {
+    position: absolute;
+    top: -50px;
+    display: grid;
+    grid-auto-rows: 9px;
+    gap: 1px;
+    animation-name: confetti-fall;
+    animation-timing-function: cubic-bezier(0.4, 0.1, 0.7, 1);
+    animation-fill-mode: both;
+}
+
+@keyframes confetti-fall {
+    from { transform: translateY(0) rotate(0deg); }
+    to { transform: translateY(calc(100vh + 100px)) rotate(var(--turn)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .drop-trail, .lock-flash, .clear-flash { display: none; }
     .board-shake, .cell-fall, .board-rise > .cell, .penalty-bump { animation: none; }
@@ -995,6 +1048,8 @@ button, input {
     .board-danger::after { animation: none; opacity: 0.6; }
     .next-piece { animation: none; }
     .countdown { animation: none; }
+    .win-stamp { animation: none; }
+    .confetti { display: none; }
     .countdown-go { animation: fade-out 0.2s ease-in 0.4s forwards; }
     .clear-stamp { animation: stamp-out 0.25s ease-in 0.85s forwards; }
 }

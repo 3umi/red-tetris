@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Board } from '../components/Board';
+import { Confetti } from '../components/Confetti';
+import { WinStamp } from '../components/WinStamp';
 import { PixelArt } from '../components/PixelArt';
 import { ModePicker } from '../components/ModePicker';
 import { redForestLeft, redForestRight } from '../art/forest';
@@ -23,6 +25,7 @@ export const GameOver = () => {
     const solo = total <= 1;
     const myPlace = me ? placeOf(me, room) : null;
     const [mode, setMode] = useState<GameMode>(game.mode);
+    const won = !solo && winner === me;
 
     const title = solo ? 'Game over' : winner === me ? 'You win' : winner ? `${winner} wins` : 'No winner';
     const label = (name: string) => {
@@ -59,12 +62,16 @@ export const GameOver = () => {
             </section>
             <section className="centre">
                 <div className="centre-status" />
-                <Board board={game.board} />
+                <div className="board-stage">
+                    <Board board={game.board} />
+                    {won && <WinStamp players={total} score={game.score} />}
+                </div>
             </section>
             <section className="side side-right">
                 <OpponentList opponents={Object.values(room.opponents)} label={(opponent) => label(opponent.name)} />
                 <PixelArt art={redForestRight} cell={16} className="side-forest side-forest-right" />
             </section>
+            {won && <Confetti />}
         </div>
     );
 };

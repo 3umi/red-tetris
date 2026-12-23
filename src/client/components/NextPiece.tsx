@@ -1,7 +1,7 @@
 import { CELL, SHAPES, type PieceType } from '../../shared/pieces';
 
 // The shape without its empty rows and columns, so it sits centred in the box.
-const trim = (shape: number[][]): number[][] => {
+export const trim = (shape: number[][]): number[][] => {
     const rows = shape.filter((row) => row.some(Boolean));
     const used = rows[0].map((_, x) => rows.some((row) => row[x]));
     return rows.map((row) => row.filter((_, x) => used[x]));
