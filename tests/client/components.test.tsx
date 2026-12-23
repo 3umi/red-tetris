@@ -6,13 +6,19 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { App } from '../../src/client/App';
 import { createStore, type RootState } from '../../src/client/store';
 import { initialRoom } from '../../src/client/store/roomSlice';
-import { initialGame, FALL_INTERVAL_MS } from '../../src/client/game/engine';
+import { initialGame, FALL_INTERVAL_MS, startGame } from '../../src/client/game/engine';
+import { COUNTDOWN_STEP_MS, CountdownStep } from '../../src/client/hooks/useCountdown';
+import { LOCK_EFFECT_MS, PENALTY_EFFECT_MS, STAMP_MS } from '../../src/client/hooks/useLockEffects';
 import { GameOver } from '../../src/client/pages/GameOver';
+import { Game } from '../../src/client/pages/Game';
 import { PixelArt } from '../../src/client/components/PixelArt';
 import { Spectrum } from '../../src/client/components/Spectrum';
 import { Board } from '../../src/client/components/Board';
+import { ClearStamp } from '../../src/client/components/ClearStamp';
+import { NextPiece } from '../../src/client/components/NextPiece';
+import { CONFETTI_COUNT } from '../../src/client/components/Confetti';
 import { useGravity } from '../../src/client/hooks/hooks';
-import { started } from '../../src/client/store/gameSlice';
+import { penaltyReceived, started } from '../../src/client/store/gameSlice';
 import { createBoard } from '../../src/shared/board';
 import { fakeConnections } from './fakeSocket';
 import { createScoreBook, type ScoreBook } from '../../src/client/scores/scoreBook';
@@ -107,8 +113,15 @@ describe('room', () => {
         const drawn = () => screen.getByRole('grid', { name: 'Your board' })
             .querySelectorAll('[data-cell]:not([data-cell="0"])').length;
         expect(drawn()).toBe(4);
+        // A ghost would rest on the hidden stack and give it away.
+        expect(document.querySelectorAll('.cell-ghost')).toHaveLength(0);
+        expect(screen.getByLabelText('Next piece T')).toBeTruthy();
         key(' ');
         expect(store.getState().game.locks).toBe(1);
+        expect(screen.getByLabelText('Next piece I')).toBeTruthy();
+        // No streak and no flash: both would show where it locked.
+        expect(document.querySelectorAll('.drop-trail')).toHaveLength(0);
+        expect(document.querySelectorAll('.lock-flash')).toHaveLength(0);
         expect(drawn()).toBe(4);
         act(() => server.serverSends('penalty', { lines: 1, from: 'sara' }));
         expect(drawn()).toBe(4 + 10);
@@ -150,6 +163,15 @@ describe('room', () => {
 
         key(' ');
         expect(store.getState().game.locks).toBe(1);
+        // The turned T is 2 columns wide.
+        expect(document.querySelectorAll('.drop-trail')).toHaveLength(2);
+        expect(document.querySelectorAll('.lock-flash')).toHaveLength(4);
+        // It fell from row 3 to the floor: a heavy drop.
+        expect(document.querySelector('.board-shake-heavy')).not.toBe(null);
+        act(() => {
+            vi.advanceTimersByTime(LOCK_EFFECT_MS);
+        });
+        expect(document.querySelector('.drop-trail, .lock-flash, .board-shake')).toBe(null);
         expect(server.sent('boardChanged')).toHaveLength(1);
 
         act(() => server.serverSends('penalty', { lines: 2, from: 'sara' }));
@@ -167,6 +189,10 @@ describe('room', () => {
         expect(screen.getByRole('heading', { name: 'You win' })).toBeTruthy();
         expect(screen.getByText('You finished 1st of 2')).toBeTruthy();
         expect(screen.getByText('2nd')).toBeTruthy();
+        expect(screen.getByText('YOU WIN')).toBeTruthy();
+        expect(screen.getByText('1st of 2 · 0 points')).toBeTruthy();
+        expect(document.querySelectorAll('.confetti-piece')).toHaveLength(CONFETTI_COUNT);
+        expect(document.querySelector('.board-drained')).toBe(null);
         fireEvent.click(screen.getByRole('button', { name: 'Restart game' }));
         expect(server.sent('startGame')).toEqual([{ mode: 'classic' }]);
         act(() => server.serverSends('gameStarted', { pieces: ['O'] }));
@@ -179,6 +205,9 @@ describe('room', () => {
         act(() => server.serverSends('roomUpdate', { host: 'oumaima', players: ['oumaima', 'sara', 'yasmine'] }));
         expect(screen.getByText('You finished 2nd of 2')).toBeTruthy();
         expect(screen.getByText('Joined')).toBeTruthy();
+        expect(screen.queryByText('YOU WIN')).toBe(null);
+        expect(document.querySelector('.confetti')).toBe(null);
+        expect(document.querySelector('.board-drained')).toBeTruthy();
     });
     it('keeps the still-playing count right when a player who lost leaves', () => {
         const app = renderApp('/pelicans/oumaima');
@@ -356,6 +385,138 @@ describe('drawing', () => {
         const { container } = render(<Spectrum heights={[10, 20, 0]} />);
         const bars = [...container.querySelectorAll('.spectrum span')].map((bar) => (bar as HTMLElement).style.height);
         expect(bars).toEqual(['50%', '100%', '0%']);
+    });
+    it('clears a double off the screen in time, while its stamp stays a bit longer', () => {
+        vi.useFakeTimers();
+        const board = createBoard();
+        board[18] = [1, 1, 1, 1, 0, 0, 1, 1, 1, 1];
+        board[19] = [1, 1, 1, 1, 0, 0, 1, 1, 1, 1];
+        board[17][0] = 3;
+        const store = createStore({
+            connect: fakeConnections().connect,
+            scoreBook: createScoreBook(null),
+            preloadedState: {
+                game: { ...startGame(['O', 'T']), board },
+                room: { ...initialRoom, room: 'pelicans', me: 'oumaima', players: ['oumaima'], roster: ['oumaima'], phase: 'playing' },
+            },
+        });
+        render(<Provider store={store}><Game onLeave={() => {}} /></Provider>);
+        key(' ');
+        expect(document.querySelectorAll('.clear-flash')).toHaveLength(2);
+        expect(document.querySelectorAll('.cell-fall')).toHaveLength(1);
+        expect(screen.getByRole('status').textContent).toBe('DOUBLE+300');
+        act(() => {
+            vi.advanceTimersByTime(LOCK_EFFECT_MS);
+        });
+        expect(document.querySelector('.clear-flash, .cell-fall')).toBe(null);
+        expect(screen.getByRole('status')).toBeTruthy();
+        act(() => {
+            vi.advanceTimersByTime(STAMP_MS - LOCK_EFFECT_MS);
+        });
+        expect(screen.queryByRole('status')).toBe(null);
+    });
+    it('counts down 3, 2, 1 before the first piece moves', () => {
+        vi.useFakeTimers();
+        const store = createStore({
+            connect: fakeConnections().connect,
+            scoreBook: createScoreBook(null),
+            preloadedState: {
+                game: startGame(['O', 'T']),
+                room: { ...initialRoom, room: 'pelicans', me: 'oumaima', players: ['oumaima'], roster: ['oumaima'], phase: 'playing' },
+            },
+        });
+        render(
+            <Provider store={store}>
+                <CountdownStep.Provider value={COUNTDOWN_STEP_MS}>
+                    <Game onLeave={() => {}} />
+                </CountdownStep.Provider>
+            </Provider>,
+        );
+        const step = () => screen.queryByRole('status')?.textContent ?? null;
+        expect(step()).toBe('3');
+        // fireEvent returns false when the default action, scrolling here, was prevented.
+        expect(fireEvent.keyDown(window, { key: ' ' })).toBe(false);
+        expect(store.getState().game.locks).toBe(0);
+        expect(document.querySelectorAll('.board .cell-2')).toHaveLength(0);
+        const next = () => act(() => {
+            vi.advanceTimersByTime(COUNTDOWN_STEP_MS);
+        });
+        next();
+        expect(step()).toBe('2');
+        next();
+        expect(step()).toBe('1');
+        next();
+        expect(step()).toBe('GO');
+        key(' ');
+        expect(store.getState().game.locks).toBe(1);
+        next();
+        expect(screen.queryByText('GO')).toBe(null);
+    });
+    it('flashes the board, raises the stack and bumps the counter when red lines come in', () => {
+        vi.useFakeTimers();
+        const store = createStore({
+            connect: fakeConnections().connect,
+            scoreBook: createScoreBook(null),
+            preloadedState: {
+                game: startGame(['O', 'T']),
+                room: { ...initialRoom, room: 'pelicans', me: 'oumaima', players: ['oumaima', 'adam'], roster: ['oumaima', 'adam'], phase: 'playing',
+                    opponents: { adam: { name: 'adam', status: 'playing', spectrum: Array(10).fill(0) } } },
+            },
+        });
+        render(<Provider store={store}><Game onLeave={() => {}} /></Provider>);
+        act(() => {
+            store.dispatch(penaltyReceived({ lines: 2, from: 'adam' }));
+        });
+        expect(document.querySelector('.penalty-flash')).toBeTruthy();
+        expect((document.querySelector('.board-rise') as HTMLElement).style.getPropertyValue('--rise')).toBe('2');
+        expect(screen.getByLabelText('Red lines under you').className).toContain('penalty-bump');
+        expect(document.querySelector('.opponent-hit')?.textContent).toContain('adam');
+        act(() => {
+            vi.advanceTimersByTime(PENALTY_EFFECT_MS);
+        });
+        expect(document.querySelector('.penalty-flash, .board-rise, .penalty-bump, .opponent-hit')).toBe(null);
+    });
+    it('drops locked cells after a clear, but not the new piece', () => {
+        const board = createBoard();
+        board[19][0] = 3;
+        board[19][1] = 3;
+        const falls = Array(20).fill(0);
+        falls[19] = 2;
+        const piece = { type: 'O' as const, shape: [[1, 1], [1, 1]], rotation: 0 as const, x: 4, y: 18 };
+        const { container } = render(<Board board={board} piece={piece} falls={falls} />);
+        const falling = container.querySelectorAll('.cell-fall');
+        expect(falling).toHaveLength(2);
+        expect((falling[0] as HTMLElement).style.getPropertyValue('--fall')).toBe('2');
+    });
+    it('shows where the piece will land, but only on empty cells', () => {
+        const board = createBoard();
+        board[19][4] = 3;
+        const piece = { type: 'O' as const, shape: [[1, 1], [1, 1]], rotation: 0 as const, x: 4, y: 0 };
+        const ghost = { ...piece, y: 17 };
+        const { container } = render(<Board board={board} piece={piece} ghost={ghost} />);
+        const shadows = [...container.querySelectorAll('.cell-ghost')] as HTMLElement[];
+        expect(shadows).toHaveLength(4);
+        expect(shadows.every((cell) => cell.dataset.cell === '0' && cell.classList.contains('ghost-2'))).toBe(true);
+    });
+    it('previews the next piece without its empty rows', () => {
+        const { container } = render(<NextPiece type="T" />);
+        expect(container.querySelectorAll('span')).toHaveLength(6);
+        expect(container.querySelectorAll('.cell-3')).toHaveLength(4);
+    });
+    it('drains the stack row by row from its top when out', () => {
+        const board = createBoard();
+        board[17][0] = 3;
+        board[19][5] = 8;
+        const { container } = render(<Board board={board} drained />);
+        const cells = [...container.querySelectorAll('.board > .cell')] as HTMLElement[];
+        expect(container.querySelector('.board-drained')).toBeTruthy();
+        expect(cells[17 * 10].style.getPropertyValue('--drain')).toBe('0');
+        expect(cells[19 * 10 + 5].style.getPropertyValue('--drain')).toBe('2');
+        expect(cells[0].style.getPropertyValue('--drain')).toBe('');
+    });
+    it('stamps the word and the points for a multi-line clear', () => {
+        render(<ClearStamp lines={4} />);
+        expect(screen.getByRole('status').textContent).toBe('TETRIS!+800');
     });
     it('draws the falling piece over the board without tables', () => {
         const { container } = render(<Board board={createBoard()} piece={{ type: 'O', shape: [[1, 1], [1, 1]], rotation: 0, x: 0, y: 0 }} />);

@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { createStore } from './store';
+import { COUNTDOWN_STEP_MS, CountdownStep } from './hooks/useCountdown';
 import './styles.css';
 
 const root = createRoot(document.getElementById('root')!);
@@ -17,7 +18,9 @@ if (import.meta.env.DEV && previewScreen) {
         <StrictMode>
             <Provider store={createStore()}>
                 <BrowserRouter>
-                    <App />
+                    <CountdownStep.Provider value={COUNTDOWN_STEP_MS}>
+                        <App />
+                    </CountdownStep.Provider>
                 </BrowserRouter>
             </Provider>
         </StrictMode>,
