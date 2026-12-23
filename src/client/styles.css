@@ -961,11 +961,40 @@ button, input {
     to { opacity: 0.9; }
 }
 
+/* 3, 2, 1, GO before the first piece. */
+.countdown {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    z-index: 2;
+    color: var(--cream);
+    font-size: calc(var(--cell) * 5);
+    font-weight: 800;
+    line-height: 1;
+    text-shadow: 0 6px 0 var(--red);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: countdown 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.countdown-go {
+    color: var(--red);
+    text-shadow: 0 6px 0 var(--cream);
+    animation: countdown 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both, fade-out 0.2s ease-in 0.4s forwards;
+}
+
+@keyframes countdown {
+    from { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+    to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .drop-trail, .lock-flash, .clear-flash { display: none; }
     .board-shake, .cell-fall, .board-rise > .cell, .penalty-bump { animation: none; }
     .spectrum span { transition: none; }
     .board-danger::after { animation: none; opacity: 0.6; }
     .next-piece { animation: none; }
+    .countdown { animation: none; }
+    .countdown-go { animation: fade-out 0.2s ease-in 0.4s forwards; }
     .clear-stamp { animation: stamp-out 0.25s ease-in 0.85s forwards; }
 }

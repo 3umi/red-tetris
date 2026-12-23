@@ -7,6 +7,7 @@ import { App } from '../../src/client/App';
 import { createStore, type RootState } from '../../src/client/store';
 import { initialRoom } from '../../src/client/store/roomSlice';
 import { initialGame, FALL_INTERVAL_MS, startGame } from '../../src/client/game/engine';
+import { COUNTDOWN_STEP_MS, CountdownStep } from '../../src/client/hooks/useCountdown';
 import { LOCK_EFFECT_MS, PENALTY_EFFECT_MS, STAMP_MS } from '../../src/client/hooks/useLockEffects';
 import { GameOver } from '../../src/client/pages/GameOver';
 import { Game } from '../../src/client/pages/Game';
@@ -405,6 +406,42 @@ describe('drawing', () => {
             vi.advanceTimersByTime(STAMP_MS - LOCK_EFFECT_MS);
         });
         expect(screen.queryByRole('status')).toBe(null);
+    });
+    it('counts down 3, 2, 1 before the first piece moves', () => {
+        vi.useFakeTimers();
+        const store = createStore({
+            connect: fakeConnections().connect,
+            scoreBook: createScoreBook(null),
+            preloadedState: {
+                game: startGame(['O', 'T']),
+                room: { ...initialRoom, room: 'pelicans', me: 'oumaima', players: ['oumaima'], roster: ['oumaima'], phase: 'playing' },
+            },
+        });
+        render(
+            <Provider store={store}>
+                <CountdownStep.Provider value={COUNTDOWN_STEP_MS}>
+                    <Game onLeave={() => {}} />
+                </CountdownStep.Provider>
+            </Provider>,
+        );
+        const step = () => screen.queryByRole('status')?.textContent ?? null;
+        expect(step()).toBe('3');
+        key(' ');
+        expect(store.getState().game.locks).toBe(0);
+        expect(document.querySelectorAll('.board .cell-2')).toHaveLength(0);
+        const next = () => act(() => {
+            vi.advanceTimersByTime(COUNTDOWN_STEP_MS);
+        });
+        next();
+        expect(step()).toBe('2');
+        next();
+        expect(step()).toBe('1');
+        next();
+        expect(step()).toBe('GO');
+        key(' ');
+        expect(store.getState().game.locks).toBe(1);
+        next();
+        expect(screen.queryByText('GO')).toBe(null);
     });
     it('flashes the board, raises the stack and bumps the counter when red lines come in', () => {
         vi.useFakeTimers();

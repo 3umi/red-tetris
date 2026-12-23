@@ -1,10 +1,12 @@
 import { Board } from '../components/Board';
 import { ClearStamp } from '../components/ClearStamp';
+import { Countdown } from '../components/Countdown';
 import { DropMarks } from '../components/DropMarks';
 import { NextPiece } from '../components/NextPiece';
 import { Spectrum } from '../components/Spectrum';
 import { bestIn, formatScore } from '../scores/format';
 import { useAppSelector, useControls, useGravity } from '../hooks/hooks';
+import { useCountdown } from '../hooks/useCountdown';
 import { useLockEffects, usePenaltyEffect } from '../hooks/useLockEffects';
 import { HEAVY_DROP_ROWS, dangerLevel } from '../game/effects';
 import { fallInterval, speedLevel, visibleBoard } from '../game/engine';
@@ -39,7 +41,10 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
     const { room, players, roster, outOrder, opponents } = useAppSelector((state) => state.room);
     const game = useAppSelector((state) => state.game);
     const best = useAppSelector((state) => bestIn(state.scores.mine, state.game.mode));
-    const playing = game.status === 'playing';
+    // A round that has just started counts down before the first piece moves.
+    const countdown = useCountdown(game.status === 'playing' && game.locks === 0);
+    const counting = countdown !== null && countdown > 0;
+    const playing = game.status === 'playing' && !counting;
     useGravity(playing, fallInterval(game));
     useControls(playing);
     const { drop, stamp } = useLockEffects(game);
@@ -48,7 +53,7 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
     const shown = visibleBoard(game);
     const danger = playing ? dangerLevel(shown) : 0;
     // Invisible mode hides the stack, and a ghost resting on it would show it.
-    const ghost = game.piece && game.mode !== 'invisible' ? landing(game.board, game.piece) : null;
+    const ghost = game.piece && !counting && game.mode !== 'invisible' ? landing(game.board, game.piece) : null;
     const stage = ['board-stage', danger > 0 && 'board-danger', danger > 1 && 'board-critical'].filter(Boolean).join(' ');
     const hardDrop = drop !== null && drop.trails.length > 0;
     const shake = drop !== null && drop.rows >= HEAVY_DROP_ROWS ? 'board-shake board-shake-heavy' : 'board-shake';
@@ -108,18 +113,19 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
                 <div className={stage}>
                     {/* A new key restarts the effects for each lock. */}
                     <div key={drop ? `lock-${drop.id}` : 'still'} className={hardDrop ? shake : undefined}>
-                        <Board board={shown} piece={game.piece} ghost={ghost} falls={drop?.falls} rise={redLines?.lines}>
+                        <Board board={shown} piece={counting ? null : game.piece} ghost={ghost} falls={drop?.falls} rise={redLines?.lines}>
                             {/* Invisible mode hides where pieces lock, so no flash there. A cleared
                                 line moves the cells, so no flash either. */}
                             {drop && <DropMarks drop={drop} flash={drop.cleared.length === 0 && game.mode !== 'invisible'} />}
                         </Board>
                     </div>
                     {redLines && <div key={`red-${redLines.id}`} className="penalty-flash" />}
+                    {countdown !== null && <Countdown step={countdown} />}
                     {stamp && <ClearStamp key={`stamp-${stamp.id}`} lines={stamp.lines} />}
                 </div>
             </section>
             <section className="side side-right">
-                {playing && game.queue.length > 0 && (
+                {game.status === 'playing' && game.queue.length > 0 && (
                     <div className="next">
                         <div className="next-label">Next</div>
                         {/* A new key pops the preview in for each new piece. */}
