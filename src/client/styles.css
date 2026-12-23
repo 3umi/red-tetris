@@ -740,6 +740,29 @@ button, input {
     animation: next-in 0.25s cubic-bezier(0.2, 1.5, 0.5, 1);
 }
 
+/* On one column the right side comes last, far under the board: lift its contents into
+   the page's grid instead, and show the next piece as a strip right above the board. */
+@media (max-width: 1100px) {
+    .room-game .side-right {
+        display: contents;
+    }
+    .room-game .next {
+        order: -2;
+        justify-content: center;
+        gap: 18px;
+        margin: 0;
+        padding: 14px 16px 0;
+        min-height: 0;
+        --next-cell: 18px;
+    }
+    .room-game .opponents {
+        padding: 32px 16px;
+    }
+    .room-game .centre {
+        padding-top: 10px;
+    }
+}
+
 @keyframes next-in {
     from { transform: translateY(-10px) scale(0.85); opacity: 0; }
     to { transform: none; opacity: 1; }

@@ -68,7 +68,7 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
     const hasOpponents = roster.length > 1;
 
     return (
-        <div className="room">
+        <div className="room room-game">
             <section className="side">
                 <div className="logo">Red Tetris</div>
                 <h1 className="display room-name-small">{room}</h1>
