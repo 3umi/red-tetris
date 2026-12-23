@@ -4,9 +4,9 @@ import type { ShownDrop } from '../hooks/useLockEffects';
 // on the cells where it locked, and a white bar over each cleared row. They are absolutely
 // positioned, where a lone start line would stretch to the board's edge, so each gives its
 // end line too.
-export const DropMarks = ({ drop, flash }: { drop: ShownDrop; flash: boolean }) => (
+export const DropMarks = ({ drop, trail, flash }: { drop: ShownDrop; trail: boolean; flash: boolean }) => (
     <>
-        {drop.trails.map(({ x, from, to }) => (
+        {trail && drop.trails.map(({ x, from, to }) => (
             <div
                 key={`trail-${x}`}
                 className={`drop-trail trail-${drop.colour}`}

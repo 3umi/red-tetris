@@ -56,7 +56,9 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
     const ghost = game.piece && !counting && game.mode !== 'invisible' ? landing(game.board, game.piece) : null;
     const stage = ['board-stage', danger > 0 && 'board-danger', danger > 1 && 'board-critical'].filter(Boolean).join(' ');
     const hardDrop = drop !== null && drop.trails.length > 0;
-    const shake = drop !== null && drop.rows >= HEAVY_DROP_ROWS ? 'board-shake board-shake-heavy' : 'board-shake';
+    // Every other lock uses the same shake under another name: that restarts it without
+    // remounting the board, which would replay the rise and the drain too.
+    const shake = ['board-shake', drop !== null && drop.rows >= HEAVY_DROP_ROWS && 'board-shake-heavy', drop !== null && drop.id % 2 === 0 && 'board-shake-again'].filter(Boolean).join(' ');
 
     // Count from the room's current players: someone who lost and then left is in
     // outOrder but no longer in players.
@@ -111,12 +113,12 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
             <section className="centre">
                 <div className="centre-status">{game.status === 'lost' ? 'You are out' : ''}</div>
                 <div className={stage}>
-                    {/* A new key restarts the effects for each lock. */}
-                    <div key={drop ? `lock-${drop.id}` : 'still'} className={hardDrop ? shake : undefined}>
+                    <div className={hardDrop ? shake : undefined}>
                         <Board board={shown} piece={counting ? null : game.piece} ghost={ghost} drained={game.status === 'lost'} falls={drop?.falls} rise={redLines?.lines}>
-                            {/* Invisible mode hides where pieces lock, so no flash there. A cleared
-                                line moves the cells, so no flash either. */}
-                            {drop && <DropMarks drop={drop} flash={drop.cleared.length === 0 && game.mode !== 'invisible'} />}
+                            {/* Invisible mode hides where pieces lock, so no streak or flash there. A
+                                cleared line moves the cells, so no flash either. A new key restarts
+                                the marks for each lock. */}
+                            {drop && <DropMarks key={drop.id} drop={drop} trail={game.mode !== 'invisible'} flash={drop.cleared.length === 0 && game.mode !== 'invisible'} />}
                         </Board>
                     </div>
                     {redLines && <div key={`red-${redLines.id}`} className="penalty-flash" />}

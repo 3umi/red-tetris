@@ -26,6 +26,8 @@ export const GameOver = () => {
     const myPlace = me ? placeOf(me, room) : null;
     const [mode, setMode] = useState<GameMode>(game.mode);
     const won = !solo && winner === me;
+    // Someone went out after us, so our stack already drained on the game screen.
+    const alreadyOut = me !== null && room.outOrder.includes(me) && room.outOrder[room.outOrder.length - 1] !== me;
 
     const title = solo ? 'Game over' : winner === me ? 'You win' : winner ? `${winner} wins` : 'No winner';
     const label = (name: string) => {
@@ -63,7 +65,7 @@ export const GameOver = () => {
             <section className="centre">
                 <div className="centre-status" />
                 <div className="board-stage">
-                    <Board board={game.board} drained={!won} />
+                    <Board board={game.board} drained={!won} settled={alreadyOut} />
                     {won && <WinStamp players={total} score={game.score} />}
                 </div>
             </section>

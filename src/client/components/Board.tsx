@@ -13,6 +13,8 @@ type Props = {
     ghost?: Piece | null;
     // The player is out: the stack drains to grey, row by row from its top.
     drained?: boolean;
+    // The stack had already drained before this board was drawn: show it grey at once.
+    settled?: boolean;
     children?: ReactNode;
 };
 
@@ -38,9 +40,9 @@ const cellStyle = (fall: number, drain: number | null): CSSProperties | undefine
     return drain !== null ? { '--drain': drain } as CSSProperties : undefined;
 };
 
-export const Board = ({ board, piece, falls, rise = 0, ghost, drained = false, children }: Props) => {
+export const Board = ({ board, piece, falls, rise = 0, ghost, drained = false, settled = false, children }: Props) => {
     const top = board.findIndex((row) => row.some((cell) => cell !== EMPTY));
-    const classes = ['board', rise > 0 && 'board-rise', drained && 'board-drained'].filter(Boolean).join(' ');
+    const classes = ['board', rise > 0 && 'board-rise', drained && 'board-drained', settled && 'board-settled'].filter(Boolean).join(' ');
     return (
         <div
             className={classes}

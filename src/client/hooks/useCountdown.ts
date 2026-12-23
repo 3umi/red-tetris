@@ -20,5 +20,20 @@ export const useCountdown = (fresh: boolean): number | null => {
         return () => clearTimeout(id);
     }, [step, stepMs]);
 
+    // The controls are off until GO, so keep their keys from scrolling the page meanwhile.
+    const counting = step !== null && step > 0;
+    useEffect(() => {
+        if (!counting) {
+            return undefined;
+        }
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === ' ' || event.key.startsWith('Arrow')) {
+                event.preventDefault();
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [counting]);
+
     return step;
 };

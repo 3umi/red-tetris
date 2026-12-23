@@ -119,8 +119,8 @@ describe('room', () => {
         key(' ');
         expect(store.getState().game.locks).toBe(1);
         expect(screen.getByLabelText('Next piece I')).toBeTruthy();
-        // The O streaks down its 2 columns, but doesn't flash where it locked.
-        expect(document.querySelectorAll('.drop-trail')).toHaveLength(2);
+        // No streak and no flash: both would show where it locked.
+        expect(document.querySelectorAll('.drop-trail')).toHaveLength(0);
         expect(document.querySelectorAll('.lock-flash')).toHaveLength(0);
         expect(drawn()).toBe(4);
         act(() => server.serverSends('penalty', { lines: 1, from: 'sara' }));
@@ -434,7 +434,8 @@ describe('drawing', () => {
         );
         const step = () => screen.queryByRole('status')?.textContent ?? null;
         expect(step()).toBe('3');
-        key(' ');
+        // fireEvent returns false when the default action, scrolling here, was prevented.
+        expect(fireEvent.keyDown(window, { key: ' ' })).toBe(false);
         expect(store.getState().game.locks).toBe(0);
         expect(document.querySelectorAll('.board .cell-2')).toHaveLength(0);
         const next = () => act(() => {

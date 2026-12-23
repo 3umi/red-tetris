@@ -795,6 +795,15 @@ button, input {
     animation-duration: 0.44s;
 }
 
+/* The same shakes under other names, so two locks in a row both shake. */
+.board-shake-again {
+    animation-name: board-shake-again;
+}
+
+.board-shake-heavy.board-shake-again {
+    animation-name: board-shake-heavy-again;
+}
+
 @keyframes fade-out {
     from { opacity: 0.75; }
     to { opacity: 0; }
@@ -813,6 +822,30 @@ button, input {
 }
 
 @keyframes board-shake-heavy {
+    0% { transform: none; }
+    8% { transform: translate(0, 16px); }
+    18% { transform: translate(-9px, -7px); }
+    28% { transform: translate(8px, 5px); }
+    38% { transform: translate(-6px, -4px); }
+    48% { transform: translate(5px, 3px); }
+    58% { transform: translate(-3px, -2px); }
+    70% { transform: translate(2px, 1px); }
+    84% { transform: translate(-1px, 0); }
+    100% { transform: none; }
+}
+
+@keyframes board-shake-again {
+    0% { transform: none; }
+    10% { transform: translate(0, 8px); }
+    24% { transform: translate(-5px, -4px); }
+    38% { transform: translate(4px, 3px); }
+    52% { transform: translate(-3px, -2px); }
+    66% { transform: translate(2px, 1px); }
+    80% { transform: translate(-1px, 0); }
+    100% { transform: none; }
+}
+
+@keyframes board-shake-heavy-again {
     0% { transform: none; }
     8% { transform: translate(0, 16px); }
     18% { transform: translate(-9px, -7px); }
@@ -1044,6 +1077,11 @@ button, input {
 /* Out: the stack drains to grey, row by row from the top. */
 .board-drained > .cell:not(.cell-0) {
     animation: drain 0.35s ease-in calc(var(--drain, 0) * 55ms) forwards;
+}
+
+.board-settled > .cell:not(.cell-0) {
+    animation-duration: 0s;
+    animation-delay: 0s;
 }
 
 @keyframes drain {
