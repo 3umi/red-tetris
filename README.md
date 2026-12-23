@@ -33,7 +33,16 @@ The host picks the mode in the lobby, or on the game-over screen before restarti
 |---|---|
 | Classic | Nothing: pieces fall one row every 800 ms |
 | Gravity | Pieces fall faster as you clear lines: 50 ms faster for every line, from 800 ms down to 100 ms. The speed shows next to your score |
-| Invisible | Pieces that have landed disappear from your own board. The falling piece and red lines stay visible, opponents still see your real spectrum, and the game-over screen shows the whole board. |
+| Invisible | Pieces that have landed disappear from your own board. The falling piece and red lines stay visible, opponents still see your real spectrum, and the game-over screen shows the whole board. There is no ghost piece, hard-drop streak, lock flash or danger pulse from the hidden stack, since they would give it away. |
+
+### On the game screen
+
+- **Countdown:** each round starts with 3, 2, 1, GO. Only the client waits: gravity and the keys hold off for about 2 seconds, the same for every player.
+- **Ghost piece:** a faint outline shows where the falling piece will land.
+- **Next piece:** the box above the opponents shows the piece that comes next. On narrow screens it sits right above the board.
+- **Effects:** hard drops streak and shake the board, line clears flash, and 2, 3 or 4 lines stamp DOUBLE, TRIPLE or TETRIS!. Red lines flash the board's edge red, push the stack up and flash whoever sent them. The edge also pulses red when your stack nears the top. When you are out your stack drains to grey, and the winner gets a stamp and tetromino confetti.
+
+The effects only read the game state and never change it, and `prefers-reduced-motion` turns off the movement.
 
 ### Scoring
 
@@ -99,6 +108,7 @@ tests/      Unit tests per module, plus end-to-end tests (tests/e2e.test.ts)
 
 **Client** (`src/client`): written without `this`, using function components, hooks and closures. Layouts use CSS grid and flexbox, with no tables, canvas or SVG.
 - `game/engine.ts`: pure state functions for one player's game (spawn, move, rotate, tick, drop, penalties).
+- `game/effects.ts` and `hooks/`: the visual effects, worked out from the game state before and after each change: where a piece fell, what it cleared, red lines coming in and how close the stack is to the top. The countdown also lives in `hooks/`.
 - `store/`: Redux Toolkit slices for the room, the game and the scores. A socket middleware turns server messages into actions and reports the player's board back to the server, and a score middleware saves each round's result.
 - `scores/`: the score book that saves results per name in `localStorage`. The rest of the client only uses its `get`, `record` and `top` functions, so a server-side leaderboard can replace it later.
 - `pages/`: home, lobby, game and game-over screens, picked by the round's phase. The room and name come from the URL through React Router. Unknown URLs redirect to the home page.
