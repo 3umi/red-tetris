@@ -7,22 +7,14 @@ import { createStore } from './store';
 import { COUNTDOWN_STEP_MS, CountdownStep } from './hooks/useCountdown';
 import './styles.css';
 
-const root = createRoot(document.getElementById('root')!);
-const previewScreen = window.location.pathname.match(/^\/__preview\/(\w+)/)?.[1];
-
-if (import.meta.env.DEV && previewScreen) {
-    // Development only: the production bundle never includes the preview screens.
-    import('./preview').then(({ Preview }) => root.render(<Preview screen={previewScreen} />));
-} else {
-    root.render(
-        <StrictMode>
-            <Provider store={createStore()}>
-                <BrowserRouter>
-                    <CountdownStep.Provider value={COUNTDOWN_STEP_MS}>
-                        <App />
-                    </CountdownStep.Provider>
-                </BrowserRouter>
-            </Provider>
-        </StrictMode>,
-    );
-}
+createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+        <Provider store={createStore()}>
+            <BrowserRouter>
+                <CountdownStep.Provider value={COUNTDOWN_STEP_MS}>
+                    <App />
+                </CountdownStep.Provider>
+            </BrowserRouter>
+        </Provider>
+    </StrictMode>,
+);
