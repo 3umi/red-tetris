@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PixelArt } from '../components/PixelArt';
 import { pelican } from '../art/pelican';
-import { forest } from '../art/forest';
+import { wideForest } from '../art/forest';
 import { useAppSelector } from '../hooks/hooks';
 import { formatScore, modeLabel } from '../scores/format';
 
@@ -60,7 +60,7 @@ export const Home = ({ error }: { error?: string | null }) => {
                 )}
             </div>
             <PixelArt art={pelican} cell={9} className="home-pelican" />
-            <PixelArt art={forest} cell={18} className="home-forest" />
+            <PixelArt art={wideForest} cell={18} className="home-forest" />
         </main>
     );
 };

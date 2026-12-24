@@ -27,6 +27,19 @@ export const forest: PixelArt = {
     ],
 };
 
+// Columns 74 and 75 repeat columns 0 and 1, so the forest loops every 74 columns. The
+// tree centred on column 0 was cut off by the design's page edge, though: its right half
+// only reaches columns 1 to 4. Each loop completes it by mirroring its left half,
+// columns 69 to 73, in their place. Three loops side by side, about 4,300px at the home
+// page's size, cover screens up to 4K; the page cuts off whatever is wider than the window.
+const FOREST_LOOP = 74;
+const rightHalf = (row: string): string => [...row.slice(69, 74)].reverse().join('');
+const loop = (row: string): string => row[0] + rightHalf(row) + row.slice(5, FOREST_LOOP);
+export const wideForest: PixelArt = {
+    palette: forest.palette,
+    rows: forest.rows.map((row) => loop(row).repeat(3)),
+};
+
 // Traced from Design.pdf, page 4, left panel.
 export const redForestLeft: PixelArt = {
     palette: ['#2a130d', '#16130e'],
