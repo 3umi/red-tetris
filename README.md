@@ -32,7 +32,7 @@ The host picks the mode in the lobby, or on the game-over screen before restarti
 | Mode | What changes |
 |---|---|
 | Classic | Nothing: pieces fall one row every 800 ms |
-| Gravity | Pieces fall faster as you clear lines: 50 ms faster for every line, from 800 ms down to 100 ms. The speed shows next to your score |
+| Gravity | Pieces start twice as fast (400 ms a row instead of 800), then fall 50 ms faster every 4 pieces placed, down to 100 ms. With opponents, each red line you receive also makes your next 3 pieces heavy: they fall at 100 ms whatever the speed, outlined in red, with the count next to your score. The speed shows next to your score too |
 | Invisible | Pieces that have landed disappear from your own board. The falling piece and red lines stay visible, opponents still see your real spectrum, and the game-over screen shows the whole board. There is no ghost piece, hard-drop streak, lock flash or danger pulse from the hidden stack, since they would give it away. |
 
 ### On the game screen

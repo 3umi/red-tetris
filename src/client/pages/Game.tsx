@@ -105,6 +105,12 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
                             <dd className="display" aria-label="Speed">{speedLevel(game)}</dd>
                         </div>
                     )}
+                    {game.mode === 'gravity' && game.heavy > 0 && (
+                        <div className="stat-heavy">
+                            <dt>Heavy</dt>
+                            <dd className="display" aria-label="Heavy pieces left">{`×${game.heavy}`}</dd>
+                        </div>
+                    )}
                 </dl>
                 {best !== null && <div className="muted">{`Your best ${formatScore(best)}`}</div>}
                 <div className="spacer" />
@@ -114,7 +120,7 @@ export const Game = ({ onLeave }: { onLeave: () => void }) => {
                 <div className="centre-status">{game.status === 'lost' ? 'You are out' : ''}</div>
                 <div className={stage}>
                     <div className={hardDrop ? shake : undefined}>
-                        <Board board={shown} piece={counting ? null : game.piece} ghost={ghost} drained={game.status === 'lost'} falls={drop?.falls} rise={redLines?.lines}>
+                        <Board board={shown} piece={counting ? null : game.piece} heavy={game.heavy > 0} ghost={ghost} drained={game.status === 'lost'} falls={drop?.falls} rise={redLines?.lines}>
                             {/* Invisible mode hides where pieces lock, so no streak or flash there. A
                                 cleared line moves the cells, so no flash either. A new key restarts
                                 the marks for each lock. */}

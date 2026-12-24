@@ -15,6 +15,8 @@ type Props = {
     drained?: boolean;
     // The stack had already drained before this board was drawn: show it grey at once.
     settled?: boolean;
+    // Gravity mode: the falling piece is heavy, falling at the floor speed.
+    heavy?: boolean;
     children?: ReactNode;
 };
 
@@ -30,8 +32,8 @@ const withPiece = (board: BoardData, piece: Piece | null | undefined): BoardData
 const covers = (piece: Piece | null | undefined, x: number, y: number): boolean =>
     !!piece && !!piece.shape[y - piece.y]?.[x - piece.x];
 
-const cellClass = (cell: number, ghost: number | null, fall: number): string =>
-    ['cell', `cell-${cell}`, ghost !== null && `cell-ghost ghost-${ghost}`, fall > 0 && 'cell-fall'].filter(Boolean).join(' ');
+const cellClass = (cell: number, ghost: number | null, fall: number, heavy: boolean): string =>
+    ['cell', `cell-${cell}`, ghost !== null && `cell-ghost ghost-${ghost}`, fall > 0 && 'cell-fall', heavy && 'cell-heavy'].filter(Boolean).join(' ');
 
 const cellStyle = (fall: number, drain: number | null): CSSProperties | undefined => {
     if (fall > 0) {
@@ -40,7 +42,7 @@ const cellStyle = (fall: number, drain: number | null): CSSProperties | undefine
     return drain !== null ? { '--drain': drain } as CSSProperties : undefined;
 };
 
-export const Board = ({ board, piece, falls, rise = 0, ghost, drained = false, settled = false, children }: Props) => {
+export const Board = ({ board, piece, falls, rise = 0, ghost, drained = false, settled = false, heavy = false, children }: Props) => {
     const top = board.findIndex((row) => row.some((cell) => cell !== EMPTY));
     const classes = ['board', rise > 0 && 'board-rise', drained && 'board-drained', settled && 'board-settled'].filter(Boolean).join(' ');
     return (
@@ -55,10 +57,11 @@ export const Board = ({ board, piece, falls, rise = 0, ghost, drained = false, s
                 const fall = board[y][x] !== EMPTY ? falls?.[y] ?? 0 : 0;
                 const shadow = ghost && cell === EMPTY && covers(ghost, x, y) ? CELL[ghost.type] : null;
                 const drain = drained && cell !== EMPTY ? y - top : null;
+                const heavyCell = heavy && covers(piece, x, y);
                 return (
                     <div
                         key={`${x}-${y}`}
-                        className={cellClass(cell, shadow, fall)}
+                        className={cellClass(cell, shadow, fall, heavyCell)}
                         data-cell={cell}
                         style={cellStyle(fall, drain)}
                     />

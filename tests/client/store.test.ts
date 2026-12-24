@@ -191,7 +191,7 @@ describe('socket middleware', () => {
             connect: connections.connect,
             preloadedState: {
                 game: {
-                    status: 'playing', board, queue: ['T', 'O', 'I', 'S', 'Z', 'J', 'L', 'T'], locks: 0, cleared: 0, penalty: 0, lastPenaltyFrom: null, score: 0, lines: 0,
+                    status: 'playing', board, queue: ['T', 'O', 'I', 'S', 'Z', 'J', 'L', 'T'], locks: 0, cleared: 0, penalty: 0, lastPenaltyFrom: null, heavy: 0, score: 0, lines: 0,
                     mode: 'classic', piece: { type: 'I', shape: [[0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0]], rotation: 1, x: 7, y: 0 },
                 },
             },
