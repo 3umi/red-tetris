@@ -574,6 +574,11 @@ button, input {
     text-transform: capitalize;
 }
 
+/* Gravity mode: heavy pieces left, after red lines from an opponent. */
+.stats .stat-heavy {
+    color: var(--red);
+}
+
 .my-record {
     margin-top: 8px;
     font-size: 13px;
@@ -774,6 +779,11 @@ button, input {
 .cell-ghost {
     background: color-mix(in srgb, var(--ghost) 14%, var(--cell-empty));
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ghost) 60%, transparent);
+}
+
+/* A heavy piece in gravity mode, falling at the floor speed. */
+.cell-heavy {
+    box-shadow: inset 0 0 0 3px var(--red), inset 0 -3px 0 rgba(0, 0, 0, 0.22);
 }
 
 .ghost-1 { --ghost: var(--piece-1); }

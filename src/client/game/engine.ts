@@ -8,9 +8,15 @@ import type { Piece, PieceType } from '../../shared/pieces';
 
 export type Status = 'idle' | 'playing' | 'lost';
 export const FALL_INTERVAL_MS = 800;
-// Gravity mode: every line cleared makes pieces fall this much faster, down to the floor.
+// Gravity mode starts twice as fast, then falls a step faster every few pieces placed,
+// down to the floor.
+export const GRAVITY_START_MS = 400;
 export const FALL_STEP_MS = 50;
+export const PIECES_PER_STEP = 4;
 export const MIN_FALL_MS = 100;
+// Gravity mode with opponents: every red line received makes this many of your next
+// pieces heavy, falling at the floor speed.
+export const HEAVY_PIECES_PER_LINE = 3;
 
 export type GameState = {
     status: Status;
@@ -25,6 +31,8 @@ export type GameState = {
     // Red lines received this round, and who sent the last ones.
     penalty: number;
     lastPenaltyFrom: string | null;
+    // Gravity mode: how many more pieces fall at the floor speed, the falling one included.
+    heavy: number;
     // Points and lines cleared this round. The score is a bonus: the winner is still
     // the last player standing.
     score: number;
@@ -41,6 +49,7 @@ export const initialGame: GameState = {
     cleared: 0,
     penalty: 0,
     lastPenaltyFrom: null,
+    heavy: 0,
     score: 0,
     lines: 0,
     mode: 'classic',
@@ -72,7 +81,7 @@ export const receivePieces = (state: GameState, types: PieceType[]): GameState =
 const lock = (state: GameState, piece: Piece): GameState => {
     const { board, cleared } = clearLines(lockPiece(state.board, piece));
     return spawn({
-        ...state, board, piece: null, locks: state.locks + 1, cleared,
+        ...state, board, piece: null, locks: state.locks + 1, cleared, heavy: Math.max(0, state.heavy - 1),
         score: state.score + LINE_POINTS[cleared], lines: state.lines + cleared,
     });
 };
@@ -129,19 +138,28 @@ export const receivePenalty = (state: GameState, lines: number, from: string): G
     }
     const { board, lost } = addPenalty(state.board, lines);
     const piece = state.piece && liftPiece(board, state.piece, lines);
-    const penalised = { ...state, board, penalty: state.penalty + lines, lastPenaltyFrom: from };
+    const heavy = state.mode === 'gravity' ? state.heavy + lines * HEAVY_PIECES_PER_LINE : state.heavy;
+    const penalised = { ...state, board, penalty: state.penalty + lines, lastPenaltyFrom: from, heavy };
     if (lost || (state.piece && !piece)) {
         return { ...penalised, piece: null, status: 'lost' };
     }
     return { ...penalised, piece };
 };
 
-export const fallInterval = (state: GameState): number =>
-    state.mode === 'gravity' ? Math.max(MIN_FALL_MS, FALL_INTERVAL_MS - state.lines * FALL_STEP_MS) : FALL_INTERVAL_MS;
+// The gravity mode speed from the pieces placed so far, leaving heavy pieces aside.
+const rampInterval = (state: GameState): number =>
+    Math.max(MIN_FALL_MS, GRAVITY_START_MS - Math.floor(state.locks / PIECES_PER_STEP) * FALL_STEP_MS);
+
+export const fallInterval = (state: GameState): number => {
+    if (state.mode !== 'gravity') {
+        return FALL_INTERVAL_MS;
+    }
+    return state.heavy > 0 ? MIN_FALL_MS : rampInterval(state);
+};
 
 // The gravity mode speed shown to the player: 1 at the start, one more per step faster.
 export const speedLevel = (state: GameState): number =>
-    1 + (FALL_INTERVAL_MS - fallInterval(state)) / FALL_STEP_MS;
+    1 + (GRAVITY_START_MS - rampInterval(state)) / FALL_STEP_MS;
 
 export const visibleBoard = (state: GameState): Board => {
     if (state.mode !== 'invisible') {
